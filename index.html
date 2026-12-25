@@ -13,6 +13,11 @@
       content="LIMCO Mühendislik, karbon ayak izi analizi, ISO 14064-1, SKDM, CBAM beyanı, su ayak izi ISO 14046, Yeşil OSB danışmanlığı, TSRS, ESG, Diyarbakır çevre mühendisliği"
     />
     <meta name="robots" content="index, follow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self' https://formspree.io https://*.formspree.io https://api.web3forms.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io https://api.web3forms.com;"
+    />
     <link rel="canonical" href="https://www.limco.com.tr/" />
     <link rel="icon" type="image/jpeg" href="./assets/images/limco-logo-mark.jpg" />
 
@@ -306,6 +311,7 @@
               </div>
 
               <form id="calc-lead-form" style="display: flex; flex-direction: column; gap: 10px;">
+                <input type="text" id="calc-hp" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
                 <p style="font-size: 13px; font-weight: 600; color: #fff;">
                   Bu Hesaplama İle Ücretsiz Ön Değerlendirme İsteyin
                 </p>
@@ -535,6 +541,7 @@
             <!-- Right: Quote Form -->
             <div class="contact-box">
               <form id="contact-form" novalidate style="display: flex; flex-direction: column; gap: 16px;">
+                <input type="text" id="cf-hp" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
                 <div class="form-grid-2">
                   <div class="field">
                     <label for="cf-name">Adınız Soyadınız *</label>

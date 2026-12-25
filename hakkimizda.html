@@ -9,6 +9,11 @@
       content="LIMCO Mühendislik hakkında: 10 yılı aşkın çevre mühendisliği deneyimi, vizyonumuz, misyonumuz, Diyarbakır merkezli Türkiye geneli hizmet anlayışımız."
     />
     <meta name="robots" content="index, follow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
     <link rel="canonical" href="https://www.limco.com.tr/hakkimizda.html" />
     <link rel="icon" type="image/jpeg" href="./assets/images/limco-logo-mark.jpg" />
 
@@ -210,36 +215,6 @@
     </footer>
 
     <script src="./assets/js/store.js" defer></script>
-    <script>
-      document.addEventListener('DOMContentLoaded', async function () {
-        const toggle = document.getElementById('about-mobile-toggle');
-        const drawer = document.getElementById('about-mobile-drawer');
-        if (toggle && drawer) {
-          toggle.addEventListener('click', function () {
-            const open = drawer.classList.toggle('open');
-            toggle.setAttribute('aria-expanded', String(open));
-          });
-        }
-        if (window.LimcoStore) {
-          try {
-            const state = await window.LimcoStore.loadState();
-            const aeoEl = document.getElementById('about-aeo-statement');
-            if (aeoEl && state.settings.aeoEntityStatement) {
-              aeoEl.textContent = state.settings.aeoEntityStatement;
-            }
-            let script = document.getElementById('limco-jsonld');
-            if (!script) {
-              script = document.createElement('script');
-              script.id = 'limco-jsonld';
-              script.type = 'application/ld+json';
-              document.head.appendChild(script);
-            }
-            script.textContent = JSON.stringify(window.LimcoStore.buildJsonLd(state));
-          } catch {
-            // Keep static fallback text
-          }
-        }
-      });
-    </script>
+    <script src="./assets/js/about.js" defer></script>
   </body>
 </html>

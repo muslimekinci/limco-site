@@ -103,7 +103,7 @@
       .map(
         (sl, i) => `
         <div class="hero-slide-bg ${i === slideIdx ? 'active' : ''}" data-slide-bg="${i}">
-          <img src="${esc(sl.imageUrl)}" alt="${esc(sl.imageAlt || sl.title)}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} />
+          <img src="${esc(Store.sanitizeUrl(sl.imageUrl, { fallback: './assets/images/hero-sustainability.jpg' }))}" alt="${esc(sl.imageAlt || sl.title)}" ${i === 0 ? 'fetchpriority="high"' : 'loading="lazy"'} />
         </div>`
       )
       .join('');
@@ -406,11 +406,19 @@
           company,
           email,
           phone,
+          honeypot: document.getElementById('calc-hp')?.value || '',
           serviceInterest: calcMode === 'carbon' ? 'Karbon Ayak İzi Analizi' : 'Su Ayak İzi Analizi',
           source: calcMode === 'carbon' ? 'Karbon Hesaplayıcı' : 'Su Hesaplayıcı',
           message: 'Web sitesi ön hesaplama aracı üzerinden kapsamlı analiz ve teklif talep edildi.',
           metricsSummary: lastCalcSummary,
         });
+
+        if (result.blocked) {
+          if (result.reason === 'rate_limit') {
+            feedback.innerHTML = `<div class="notice-error" style="margin-top:8px;">Lütfen yeni gönderim için ${esc(result.waitSec)} saniye bekleyin.</div>`;
+          }
+          return;
+        }
 
         feedback.innerHTML = `
           <div style="margin-top: 10px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24); border-radius: 10px; padding: 12px; font-size: 12.5px; color: #fff;">
@@ -420,8 +428,8 @@
                 : 'Ön hesaplama talebiniz hazırlandı.'
             }</div>
             <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;">
-              <a href="${esc(result.mailtoUrl)}" class="btn btn-white btn-sm">E-posta İle Gönder</a>
-              <a href="${esc(result.whatsappUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">WhatsApp İle Gönder</a>
+              <a href="${esc(Store.sanitizeUrl(result.mailtoUrl, { allowMailto: true }))}" class="btn btn-white btn-sm">E-posta İle Gönder</a>
+              <a href="${esc(Store.sanitizeUrl(result.whatsappUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">WhatsApp İle Gönder</a>
             </div>
           </div>
         `;
@@ -482,7 +490,7 @@
     const featuredHtml = `
       <article class="blog-featured" tabindex="0" role="button" data-post-id="${esc(featured.id)}">
         <div class="blog-featured-img">
-          <img src="${esc(featured.imageUrl)}" alt="${esc(featured.imageAlt || featured.title)}" loading="lazy" />
+          <img src="${esc(Store.sanitizeUrl(featured.imageUrl, { fallback: './assets/images/blog-cbam.jpg' }))}" alt="${esc(featured.imageAlt || featured.title)}" loading="lazy" />
         </div>
         <div class="blog-featured-body">
           <div>
@@ -510,7 +518,7 @@
             (p) => `
           <article class="blog-card" tabindex="0" role="button" data-post-id="${esc(p.id)}">
             <div class="blog-card-img">
-              <img src="${esc(p.imageUrl)}" alt="${esc(p.imageAlt || p.title)}" loading="lazy" />
+              <img src="${esc(Store.sanitizeUrl(p.imageUrl, { fallback: './assets/images/blog-cbam.jpg' }))}" alt="${esc(p.imageAlt || p.title)}" loading="lazy" />
             </div>
             <div class="blog-card-body">
               <div>
@@ -565,7 +573,7 @@
     document.getElementById('blog-modal-body').innerHTML = `
       <h2 id="blog-modal-title" style="font-size: clamp(1.45rem, 2.5vw, 2rem); font-weight: 700; margin-bottom: 16px;">${esc(p.title)}</h2>
       <div style="border-radius: 12px; overflow: hidden; margin-bottom: 20px; aspect-ratio: 16/9; background: var(--limco-800);">
-        <img src="${esc(p.imageUrl)}" alt="${esc(p.imageAlt || p.title)}" style="width: 100%; height: 100%; object-fit: cover;" />
+        <img src="${esc(Store.sanitizeUrl(p.imageUrl, { fallback: './assets/images/blog-cbam.jpg' }))}" alt="${esc(p.imageAlt || p.title)}" style="width: 100%; height: 100%; object-fit: cover;" />
       </div>
       ${
         p.aeoSummary
@@ -683,6 +691,7 @@
         company,
         email,
         phone,
+        honeypot: document.getElementById('cf-hp')?.value || '',
         serviceInterest,
         source: 'İletişim Formu',
         message,
@@ -690,6 +699,13 @@
 
       submitBtn.disabled = false;
       submitBtn.textContent = 'Teklif Talebini Gönder';
+
+      if (result.blocked) {
+        if (result.reason === 'rate_limit') {
+          feedback.innerHTML = `<div class="notice-error">Lütfen yeni bir talep göndermeden önce ${esc(result.waitSec)} saniye bekleyin.</div>`;
+        }
+        return;
+      }
 
       const statusNote = result.remoteDelivered
         ? 'Talebiniz tanımlı form servisine otomatik olarak ulaştırıldı ve yerel kayda alındı.'
@@ -700,8 +716,8 @@
           <div style="font-weight: 700; margin-bottom: 6px;">Teşekkürler, ${esc(fullName)}.</div>
           <p style="margin-bottom: 12px;">${esc(statusNote)}</p>
           <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-            <a href="${esc(result.mailtoUrl)}" class="btn btn-primary btn-sm">E-posta İle Gönder (${esc(state.settings.email)})</a>
-            <a href="${esc(result.whatsappUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">WhatsApp İle Gönder</a>
+            <a href="${esc(Store.sanitizeUrl(result.mailtoUrl, { allowMailto: true }))}" class="btn btn-primary btn-sm">E-posta İle Gönder (${esc(state.settings.email)})</a>
+            <a href="${esc(Store.sanitizeUrl(result.whatsappUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">WhatsApp İle Gönder</a>
           </div>
         </div>
       `;
@@ -753,16 +769,13 @@
       (p) => !q || `${p.title} ${p.category} ${p.excerpt}`.toLowerCase().includes(q)
     );
 
-    const rowStyle =
-      'display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:8px;border:1px solid transparent;background:transparent;text-align:left;cursor:pointer;color:var(--ink);';
-
     let html = '';
     if (chapters.length) {
       html += `<div style="font-size:11px;font-weight:700;color:var(--ink-muted);margin:6px 0 8px;">SAYFA BÖLÜMLERİ</div>`;
       html += chapters
         .map(
           (c) => `
-          <a href="${esc(c.target)}" data-compass-nav style="${rowStyle}" onmouseover="this.style.background='var(--limco-50)'" onmouseout="this.style.background='transparent'">
+          <a href="${esc(Store.sanitizeUrl(c.target))}" data-compass-nav class="compass-row">
             <div>
               <div style="font-size:14px;font-weight:600;">${esc(c.title)}</div>
               <div style="font-size:12px;color:var(--ink-muted);">${esc(c.desc)}</div>
@@ -777,7 +790,7 @@
       html += services
         .map(
           (s) => `
-          <button type="button" data-compass-service="${esc(s.id)}" style="${rowStyle}" onmouseover="this.style.background='var(--limco-50)'" onmouseout="this.style.background='transparent'">
+          <button type="button" data-compass-service="${esc(s.id)}" class="compass-row">
             <div>
               <div style="font-size:14px;font-weight:600;">${esc(s.title)}</div>
               <div style="font-size:12px;color:var(--ink-muted);">${esc(s.standard)}</div>
@@ -792,7 +805,7 @@
       html += posts
         .map(
           (p) => `
-          <button type="button" data-compass-post="${esc(p.id)}" style="${rowStyle}" onmouseover="this.style.background='var(--limco-50)'" onmouseout="this.style.background='transparent'">
+          <button type="button" data-compass-post="${esc(p.id)}" class="compass-row">
             <div>
               <div style="font-size:14px;font-weight:600;">${esc(p.title)}</div>
               <div style="font-size:12px;color:var(--ink-muted);">${esc(p.category)} · ${esc(Store.formatDateTr(p.publishedAt))}</div>

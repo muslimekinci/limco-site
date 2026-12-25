@@ -1,13 +1,17 @@
 /**
- * LIMCO Mühendislik — Client-Side Static Data Store (GitHub Pages / LocalStorage / JSON)
- * Loads ./assets/data/site-data.json, overlays local edits from localStorage,
- * syncs live SEO/GEO/AEO Schema.org JSON-LD, and provides JSON/CSV export & import.
+ * LIMCO Mühendislik — Hardened Client-Side Static Data Store (GitHub Pages / LocalStorage / JSON)
+ * Loads ./assets/data/site-data.json, overlays sanitized local edits from localStorage,
+ * enforces URL/scheme validation, prototype-pollution protection, anti-spam rate limiting,
+ * and syncs live SEO/GEO/AEO Schema.org JSON-LD.
  */
 (function (global) {
   'use strict';
 
   const STORAGE_KEY = 'limco_static_cms_v2';
+  const RATE_LIMIT_KEY = 'limco_form_last_submit_ts';
   const DATA_URL = './assets/data/site-data.json';
+  const MIN_SUBMIT_INTERVAL_MS = 15000;
+  const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
   const MEDIA_LIBRARY = [
     { label: 'Sürdürülebilir Sanayi Kampüsü (16:9)', url: './assets/images/hero-sustainability.jpg' },
@@ -49,11 +53,109 @@
       .replace(/'/g, '&#39;');
   }
 
+  /**
+   * Strict URL sanitizer: blocks javascript:, vbscript:, data:, and invalid schemes.
+   * Permits relative paths (./..., ../..., #...) and https:// (optionally http:, mailto:, tel:).
+   */
+  function sanitizeUrl(raw, options) {
+    const opts = options || {};
+    const fallback = opts.fallback || '#';
+    const val = String(raw == null ? '' : raw).trim();
+    if (!val) return fallback;
+
+    // Strip ASCII control characters / whitespace tricks
+    const cleaned = val.replace(/[\u0000-\u001F\u007F]/g, '');
+
+    if (/^(#|\/(?!\/)|\.\/|\.\.\/)/.test(cleaned)) {
+      return cleaned;
+    }
+
+    const lower = cleaned.toLowerCase();
+    if (opts.allowMailto && lower.startsWith('mailto:')) return cleaned;
+    if (opts.allowTel && lower.startsWith('tel:')) return cleaned;
+
+    try {
+      const parsed = new URL(cleaned);
+      if (parsed.protocol === 'https:') return parsed.href;
+      if (opts.allowHttp && parsed.protocol === 'http:') return parsed.href;
+      return fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  /**
+   * Validates external Formspree endpoint URL to prevent arbitrary/private-network posting.
+   */
+  function isSafeFormspreeEndpoint(url) {
+    try {
+      const parsed = new URL(String(url || '').trim());
+      return parsed.protocol === 'https:' && (parsed.hostname === 'formspree.io' || parsed.hostname.endsWith('.formspree.io'));
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Recursively strips prototype-pollution keys (__proto__, constructor, prototype).
+   */
+  function stripDangerousKeys(value, depth) {
+    const level = depth || 0;
+    if (level > 12 || value === null || typeof value !== 'object') return value;
+    if (Array.isArray(value)) {
+      return value.map((item) => stripDangerousKeys(item, level + 1));
+    }
+    const clean = Object.create(null);
+    for (const key of Object.keys(value)) {
+      if (DANGEROUS_KEYS.has(key)) continue;
+      clean[key] = stripDangerousKeys(value[key], level + 1);
+    }
+    return Object.assign({}, clean);
+  }
+
+  function clampStr(val, maxLen) {
+    return String(val == null ? '' : val).trim().slice(0, maxLen);
+  }
+
+  function sanitizeState(raw, base) {
+    const safeRaw = stripDangerousKeys(raw);
+    if (!safeRaw || typeof safeRaw !== 'object' || !safeRaw.settings) return base;
+
+    const mergedSettings = Object.assign({}, base.settings, safeRaw.settings);
+    mergedSettings.website = sanitizeUrl(mergedSettings.website, { fallback: 'https://www.limco.com.tr' });
+    if (mergedSettings.formEndpoint && !isSafeFormspreeEndpoint(mergedSettings.formEndpoint)) {
+      mergedSettings.formEndpoint = '';
+    }
+
+    const slides = (Array.isArray(safeRaw.slides) && safeRaw.slides.length ? safeRaw.slides : base.slides).map((sl) =>
+      Object.assign({}, sl, {
+        imageUrl: sanitizeUrl(sl.imageUrl, { fallback: './assets/images/hero-sustainability.jpg' }),
+        ctaTarget: slugifyTr(sl.ctaTarget || 'iletisim') || 'iletisim',
+      })
+    );
+
+    const posts = (Array.isArray(safeRaw.posts) ? safeRaw.posts : base.posts).map((p) =>
+      Object.assign({}, p, {
+        slug: slugifyTr(p.slug || p.title || 'makale'),
+        imageUrl: sanitizeUrl(p.imageUrl, { fallback: './assets/images/blog-cbam.jpg' }),
+      })
+    );
+
+    return {
+      settings: mergedSettings,
+      slides,
+      services: Array.isArray(safeRaw.services) && safeRaw.services.length ? safeRaw.services : base.services,
+      posts,
+      faqs: Array.isArray(safeRaw.faqs) ? safeRaw.faqs : base.faqs,
+      leads: Array.isArray(safeRaw.leads) ? safeRaw.leads : base.leads,
+    };
+  }
+
   async function fetchDefaultData() {
     if (cachedDefault) return structuredClone(cachedDefault);
     const res = await fetch(DATA_URL, { cache: 'no-store' });
     if (!res.ok) throw new Error('site-data.json yüklenemedi');
-    cachedDefault = await res.json();
+    cachedDefault = stripDangerousKeys(await res.json());
     return structuredClone(cachedDefault);
   }
 
@@ -63,15 +165,7 @@
       const raw = global.localStorage.getItem(STORAGE_KEY);
       if (!raw) return base;
       const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.settings || !Array.isArray(parsed.services)) return base;
-      return {
-        settings: Object.assign({}, base.settings, parsed.settings),
-        slides: Array.isArray(parsed.slides) && parsed.slides.length ? parsed.slides : base.slides,
-        services: Array.isArray(parsed.services) && parsed.services.length ? parsed.services : base.services,
-        posts: Array.isArray(parsed.posts) ? parsed.posts : base.posts,
-        faqs: Array.isArray(parsed.faqs) ? parsed.faqs : base.faqs,
-        leads: Array.isArray(parsed.leads) ? parsed.leads : base.leads,
-      };
+      return sanitizeState(parsed, base);
     } catch {
       return base;
     }
@@ -79,7 +173,7 @@
 
   function saveState(state) {
     try {
-      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      global.localStorage.setItem(STORAGE_KEY, JSON.stringify(stripDangerousKeys(state)));
     } catch {
       // Ignore storage quota errors
     }
@@ -96,7 +190,7 @@
 
   function buildJsonLd(state) {
     const s = state.settings;
-    const baseUrl = (s.website || 'https://www.limco.com.tr').replace(/\/+$/, '');
+    const baseUrl = sanitizeUrl(s.website || 'https://www.limco.com.tr', { fallback: 'https://www.limco.com.tr' }).replace(/\/+$/, '');
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -180,7 +274,8 @@
       script.type = 'application/ld+json';
       document.head.appendChild(script);
     }
-    script.textContent = JSON.stringify(buildJsonLd(state));
+    // Escape closing script tags defensively inside JSON-LD text
+    script.textContent = JSON.stringify(buildJsonLd(state)).replace(/<\//g, '<\\/');
   }
 
   function downloadFile(filename, content, mimeType) {
@@ -202,35 +297,50 @@
   }
 
   /**
-   * Backend-free Lead Submission Helper:
-   * 1) Always saves to localStorage CRM so panel.html tracks it immediately.
-   * 2) If Formspree endpoint or Web3Forms key is configured in settings, posts via fetch().
-   * 3) Always returns pre-built mailto: and WhatsApp URLs for zero-backend delivery.
+   * Backend-free Lead Submission Helper with honeypot spam trap, rate limit, and strict input caps.
    */
   async function submitLead(state, payload) {
+    // 1) Honeypot bot check — silently reject automated bot submissions
+    if (payload && payload.honeypot && String(payload.honeypot).trim().length > 0) {
+      return { blocked: true, reason: 'spam' };
+    }
+
+    // 2) Client-side submission rate limit (15s cooldown)
+    const now = Date.now();
+    try {
+      const lastTs = Number(global.localStorage.getItem(RATE_LIMIT_KEY) || 0);
+      if (lastTs && now - lastTs < MIN_SUBMIT_INTERVAL_MS) {
+        const waitSec = Math.ceil((MIN_SUBMIT_INTERVAL_MS - (now - lastTs)) / 1000);
+        return { blocked: true, reason: 'rate_limit', waitSec };
+      }
+      global.localStorage.setItem(RATE_LIMIT_KEY, String(now));
+    } catch {
+      // Continue if storage unavailable
+    }
+
     const lead = {
-      id: 'lead-' + Date.now(),
-      fullName: payload.fullName,
-      company: payload.company,
-      email: payload.email,
-      phone: payload.phone || 'Belirtilmedi',
-      serviceInterest: payload.serviceInterest || 'Genel Danışmanlık',
-      source: payload.source || 'İletişim Formu',
-      message: payload.message,
-      metricsSummary: payload.metricsSummary || '',
+      id: 'lead-' + now,
+      fullName: clampStr(payload.fullName, 120),
+      company: clampStr(payload.company, 160),
+      email: clampStr(payload.email, 180),
+      phone: clampStr(payload.phone || 'Belirtilmedi', 40),
+      serviceInterest: clampStr(payload.serviceInterest || 'Genel Danışmanlık', 120),
+      source: clampStr(payload.source || 'İletişim Formu', 60),
+      message: clampStr(payload.message, 2000),
+      metricsSummary: clampStr(payload.metricsSummary || '', 400),
       status: 'Yeni',
       createdAt: buildNowTimestamp(),
     };
 
-    state.leads = [lead, ...(state.leads || [])];
+    state.leads = [lead, ...(state.leads || [])].slice(0, 500);
     saveState(state);
 
     const s = state.settings;
     let remoteDelivered = false;
     let remoteError = '';
 
-    // Option A: Formspree endpoint
-    if (s.formProvider === 'formspree' && s.formEndpoint && s.formEndpoint.startsWith('https://')) {
+    // Option A: Validated Formspree endpoint only
+    if (s.formProvider === 'formspree' && isSafeFormspreeEndpoint(s.formEndpoint)) {
       try {
         const res = await fetch(s.formEndpoint, {
           method: 'POST',
@@ -253,14 +363,14 @@
       }
     }
 
-    // Option B: Web3Forms Access Key
+    // Option B: Web3Forms official API endpoint
     if (s.formProvider === 'web3forms' && s.web3FormsKey) {
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
-            access_key: s.web3FormsKey,
+            access_key: clampStr(s.web3FormsKey, 100),
             subject: `[LIMCO Talep] ${lead.company} — ${lead.serviceInterest}`,
             from_name: lead.fullName,
             email: lead.email,
@@ -295,7 +405,7 @@
       `Merhaba LIMCO Mühendislik,\n${emailBody}`
     )}`;
 
-    return { lead, remoteDelivered, remoteError, mailtoUrl, whatsappUrl };
+    return { blocked: false, lead, remoteDelivered, remoteError, mailtoUrl, whatsappUrl };
   }
 
   global.LimcoStore = {
@@ -303,6 +413,10 @@
     slugifyTr,
     formatDateTr,
     escapeHtml,
+    sanitizeUrl,
+    isSafeFormspreeEndpoint,
+    stripDangerousKeys,
+    sanitizeState,
     loadState,
     saveState,
     resetState,

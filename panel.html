@@ -4,7 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Yetkili Yönetim Paneli | LIMCO Mühendislik</title>
-    <meta name="robots" content="noindex, nofollow" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
     <link rel="icon" type="image/jpeg" href="./assets/images/limco-logo-mark.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -15,37 +20,67 @@
     <link rel="stylesheet" href="./assets/css/styles.css" />
   </head>
   <body style="background: #F4F6F3;">
-    <!-- LOGIN GATE VIEW -->
-    <div id="panel-login-view" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--limco-950);">
-      <div style="width: 100%; max-width: 440px; background: #fff; border-radius: var(--radius-xl); padding: 36px; border: 1px solid var(--border); box-shadow: 0 24px 64px rgba(0,0,0,0.35);">
-        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 24px;">
+    <!-- AUTH GATE (FIRST-RUN SETUP OR HARDENED LOGIN) -->
+    <div id="panel-auth-gate" style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: var(--limco-950);">
+      <div style="width: 100%; max-width: 460px; background: #fff; border-radius: var(--radius-xl); padding: 36px; border: 1px solid var(--border); box-shadow: 0 24px 64px rgba(0,0,0,0.35);">
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 22px;">
           <span class="brand-logo-box" style="width: 46px; height: 46px;">
             <img src="./assets/images/limco-logo-mark.jpg" alt="LIMCO" width="46" height="46" />
           </span>
           <div>
             <h1 style="font-size: 20px; font-weight: 800; color: var(--limco-800);">LIMCO Yönetim Paneli</h1>
-            <p style="font-size: 12.5px; color: var(--ink-muted);">İstemci Taraflı İçerik &amp; JSON Yönetimi</p>
+            <p style="font-size: 12.5px; color: var(--ink-muted);" id="auth-subtitle">Yetkili Kimlik Doğrulama</p>
           </div>
         </div>
 
-        <form id="panel-login-form" style="display: flex; flex-direction: column; gap: 14px;">
-          <div class="field">
-            <label for="login-email">Yönetici E-posta</label>
-            <input type="email" id="login-email" class="input" placeholder="admin@limco.com.tr" required autocomplete="username" />
-          </div>
-          <div class="field">
-            <label for="login-password">Parola</label>
-            <input type="password" id="login-password" class="input" placeholder="••••••••" required autocomplete="current-password" />
-          </div>
-          <div id="login-error"></div>
-          <button type="submit" class="btn btn-primary" style="width: 100%;">Panele Giriş Yap</button>
-          <button type="button" class="btn btn-outline btn-sm" id="fill-demo-credentials" style="width: 100%;">
-            Varsayılan Bilgileri Doldur (admin@limco.com.tr)
-          </button>
-        </form>
+        <!-- FIRST-RUN ADMIN SETUP VIEW (Only when no admin credential exists yet) -->
+        <div id="panel-setup-view" style="display: none;">
+          <p style="font-size: 13px; color: var(--ink-secondary); line-height: 1.6; margin-bottom: 16px;">
+            Bu cihazda henüz yönetici hesabı tanımlanmamış. Güvenliğiniz için varsayılan parola kullanılmaz; lütfen yalnızca sizin bileceğiniz güçlü bir yönetici parolası oluşturun.
+          </p>
+          <form id="panel-setup-form" autocomplete="off" style="display: flex; flex-direction: column; gap: 13px;">
+            <div class="field">
+              <label for="setup-email">Yönetici E-posta Adresiniz *</label>
+              <input type="email" id="setup-email" class="input" placeholder="ornek@limco.com.tr" required autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="setup-password">Güçlü Parola Belirleyin *</label>
+              <input type="password" id="setup-password" class="input" placeholder="En az 10 karakter" required autocomplete="new-password" />
+              <div class="pw-checklist" id="setup-pw-checklist">
+                <span id="pw-len">• En az 10 karakter</span>
+                <span id="pw-upper">• En az 1 büyük harf</span>
+                <span id="pw-lower">• En az 1 küçük harf</span>
+                <span id="pw-num">• En az 1 rakam</span>
+                <span id="pw-sym">• En az 1 özel karakter</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="setup-password-confirm">Parola Tekrar *</label>
+              <input type="password" id="setup-password-confirm" class="input" placeholder="Parolanızı tekrar girin" required autocomplete="new-password" />
+            </div>
+            <div id="setup-error"></div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Yönetici Hesabını Oluştur</button>
+          </form>
+        </div>
 
-        <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--ink-muted);">
-          <span>GitHub Pages · Statik JSON CMS</span>
+        <!-- STANDARD LOGIN VIEW (No auto-fill, brute-force protected) -->
+        <div id="panel-login-view" style="display: none;">
+          <form id="panel-login-form" autocomplete="off" style="display: flex; flex-direction: column; gap: 14px;">
+            <div class="field">
+              <label for="login-email">Yönetici E-posta</label>
+              <input type="email" id="login-email" class="input" required autocomplete="username" />
+            </div>
+            <div class="field">
+              <label for="login-password">Parola</label>
+              <input type="password" id="login-password" class="input" required autocomplete="current-password" />
+            </div>
+            <div id="login-error"></div>
+            <button type="submit" class="btn btn-primary" id="login-submit-btn" style="width: 100%;">Güvenli Giriş Yap</button>
+          </form>
+        </div>
+
+        <div style="margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--ink-muted);">
+          <span>PBKDF2-SHA256 · Kilit Korumalı</span>
           <a href="./index.html" style="color: var(--limco-800); font-weight: 600;">← Kurumsal Siteye Dön</a>
         </div>
       </div>
@@ -61,7 +96,7 @@
             </span>
             <div>
               <div class="font-display" style="font-size: 15px; font-weight: 800; color: #fff;">LIMCO CMS</div>
-              <div style="font-size: 11px; color: var(--gold-light);">Statik / JSON Panel</div>
+              <div style="font-size: 11px; color: var(--gold-light);">Güvenli Statik Panel</div>
             </div>
           </div>
           <button type="button" class="icon-btn-dark" id="close-mobile-sidebar" style="width: 32px; height: 32px; display: none;" aria-label="Menüyü kapat">✕</button>
@@ -74,15 +109,15 @@
           <button type="button" class="admin-nav-btn" data-tab="services"><span>Hizmetler</span><span class="font-mono" id="badge-services" style="font-size: 11px; opacity: 0.75;"></span></button>
           <button type="button" class="admin-nav-btn" data-tab="faqs"><span>SSS (AEO)</span><span class="font-mono" id="badge-faqs" style="font-size: 11px; opacity: 0.75;"></span></button>
           <button type="button" class="admin-nav-btn" data-tab="leads"><span>Gelen Talepler</span><span class="font-mono" id="badge-leads" style="font-size: 11px; color: var(--gold-light);"></span></button>
-          <button type="button" class="admin-nav-btn" data-tab="settings"><span>SEO, Form &amp; JSON</span></button>
+          <button type="button" class="admin-nav-btn" data-tab="settings"><span>SEO, Güvenlik &amp; JSON</span></button>
         </nav>
 
         <div style="padding: 16px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; flex-direction: column; gap: 8px;">
           <button type="button" class="btn btn-white btn-sm" id="sidebar-export-json" style="width: 100%;">
             site-data.json İndir
           </button>
-          <button type="button" class="btn btn-outline btn-sm" id="panel-logout-btn" style="width: 100%; color: rgba(255,255,255,0.8); border-color: rgba(255,255,255,0.2);">
-            Güvenli Çıkış
+          <button type="button" class="btn btn-outline btn-sm" id="panel-logout-btn" style="width: 100%; color: rgba(255,255,255,0.85); border-color: rgba(255,255,255,0.22);">
+            Güvenli Çıkış &amp; Kilitle
           </button>
         </div>
       </aside>
@@ -92,7 +127,7 @@
           <div style="display: flex; align-items: center; gap: 12px;">
             <button type="button" class="btn btn-outline btn-sm" id="open-mobile-sidebar" style="display: none;">Menü</button>
             <div>
-              <div style="font-size: 11.5px; color: var(--ink-muted);">LIMCO Mühendislik · Yönetim</div>
+              <div style="font-size: 11.5px; color: var(--ink-muted);">LIMCO Mühendislik · Yetkili Oturum</div>
               <div class="font-display" style="font-size: 17px; font-weight: 700;" id="admin-page-title">Genel Bakış</div>
             </div>
           </div>

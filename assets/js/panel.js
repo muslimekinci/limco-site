@@ -1,6 +1,11 @@
 /**
- * LIMCO Mühendislik — Pure Client-Side Admin CMS Panel (LocalStorage + JSON Import/Export)
- * Works 100% statically on GitHub Pages without PHP, Laravel, or MySQL.
+ * LIMCO Mühendislik — Hardened Client-Side Admin CMS Panel
+ * Security features:
+ * - Zero hardcoded passwords or auto-fill buttons (first-run strong password setup)
+ * - Web Crypto PBKDF2-SHA256 (210,000 iterations + random 16-byte salt) + constant-time verification
+ * - Progressive brute-force lockout (5 attempts -> 5 min, 8+ -> 15 min) + minimum verification floor
+ * - In-memory-only authenticated session + 20-minute inactivity auto-lock
+ * - Prototype-pollution-safe JSON import (2 MB cap), strict URL sanitization, CSV formula-injection defense
  */
 (function () {
   'use strict';
@@ -9,9 +14,16 @@
   if (!Store) return;
 
   const esc = Store.escapeHtml;
-  const AUTH_SESSION_KEY = 'limco_panel_auth_v1';
-  const ADMIN_EMAIL = 'admin@limco.com.tr';
-  const ADMIN_PASS = 'limco2026';
+  const CRED_STORAGE_KEY = 'limco_panel_cred_v2';
+  const LOCK_STORAGE_KEY = 'limco_panel_lock_v2';
+  const PBKDF2_ITERATIONS = 210000;
+  const IDLE_TIMEOUT_MS = 20 * 60 * 1000;
+  const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+
+  // Authentication lives strictly in JS memory — never written to sessionStorage/localStorage
+  let isAuthenticated = false;
+  let idleTimer = null;
+  let lockoutTicker = null;
 
   let state = null;
   let currentTab = 'overview';
@@ -29,8 +41,195 @@
     services: 'Hizmet Yönetimi',
     faqs: 'Sık Sorulan Sorular (AEO)',
     leads: 'Gelen Teklif & İletişim Talepleri',
-    settings: 'SEO, GEO, Form Servisi & JSON Yedekleme',
+    settings: 'SEO, Güvenlik, Form & JSON',
   };
+
+  /* =========================================================
+     CRYPTO & SECURITY HELPERS
+  ========================================================= */
+  function bytesToHex(bytes) {
+    return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  function hexToBytes(hex) {
+    const clean = String(hex || '');
+    const out = new Uint8Array(clean.length / 2);
+    for (let i = 0; i < out.length; i++) {
+      out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+    }
+    return out;
+  }
+
+  function timingSafeEqualHex(a, b) {
+    if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) {
+      diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    }
+    return diff === 0;
+  }
+
+  async function derivePasswordHash(password, saltBytes, iterations) {
+    if (!window.crypto || !window.crypto.subtle) {
+      throw new Error('Tarayıcı güvenli şifreleme (HTTPS / Web Crypto) gerektirir.');
+    }
+    const enc = new TextEncoder();
+    const keyMaterial = await window.crypto.subtle.importKey(
+      'raw',
+      enc.encode(password),
+      { name: 'PBKDF2' },
+      false,
+      ['deriveBits']
+    );
+    const derivedBits = await window.crypto.subtle.deriveBits(
+      {
+        name: 'PBKDF2',
+        salt: saltBytes,
+        iterations: iterations || PBKDF2_ITERATIONS,
+        hash: 'SHA-256',
+      },
+      keyMaterial,
+      256
+    );
+    return bytesToHex(new Uint8Array(derivedBits));
+  }
+
+  function evaluatePasswordPolicy(pw) {
+    const str = String(pw || '');
+    const checks = {
+      len: str.length >= 10,
+      upper: /[A-ZÇĞİÖŞÜ]/.test(str),
+      lower: /[a-zçğıöşü]/.test(str),
+      num: /\d/.test(str),
+      sym: /[^A-Za-z0-9ÇĞİÖŞÜçğıöşü\s]/.test(str),
+    };
+    checks.valid = checks.len && checks.upper && checks.lower && checks.num && checks.sym;
+    return checks;
+  }
+
+  function loadStoredCredential() {
+    try {
+      const raw = localStorage.getItem(CRED_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = Store.stripDangerousKeys(JSON.parse(raw));
+      if (!parsed || !parsed.email || !parsed.saltHex || !parsed.hashHex) return null;
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  async function saveNewCredential(email, password) {
+    const salt = new Uint8Array(16);
+    window.crypto.getRandomValues(salt);
+    const hashHex = await derivePasswordHash(password, salt, PBKDF2_ITERATIONS);
+    const record = {
+      email: String(email).trim().toLowerCase(),
+      saltHex: bytesToHex(salt),
+      hashHex,
+      iterations: PBKDF2_ITERATIONS,
+      updatedAt: new Date().toISOString(),
+    };
+    localStorage.setItem(CRED_STORAGE_KEY, JSON.stringify(record));
+    return record;
+  }
+
+  /* Brute-Force Lockout Tracking */
+  function getLockState() {
+    try {
+      const raw = localStorage.getItem(LOCK_STORAGE_KEY);
+      if (!raw) return { attempts: 0, lockedUntil: 0 };
+      const parsed = JSON.parse(raw);
+      return {
+        attempts: Number(parsed.attempts) || 0,
+        lockedUntil: Number(parsed.lockedUntil) || 0,
+      };
+    } catch {
+      return { attempts: 0, lockedUntil: 0 };
+    }
+  }
+
+  function setLockState(lock) {
+    try {
+      localStorage.setItem(LOCK_STORAGE_KEY, JSON.stringify(lock));
+    } catch {
+      // Ignore storage error
+    }
+  }
+
+  function clearLockState() {
+    try {
+      localStorage.removeItem(LOCK_STORAGE_KEY);
+    } catch {
+      // Ignore
+    }
+  }
+
+  function recordFailedLogin() {
+    const lock = getLockState();
+    const attempts = lock.attempts + 1;
+    let lockedUntil = 0;
+    if (attempts >= 8) {
+      lockedUntil = Date.now() + 15 * 60 * 1000;
+    } else if (attempts >= 5) {
+      lockedUntil = Date.now() + 5 * 60 * 1000;
+    }
+    setLockState({ attempts, lockedUntil });
+    return { attempts, lockedUntil };
+  }
+
+  function updateLockoutUI() {
+    clearInterval(lockoutTicker);
+    const errBox = document.getElementById('login-error');
+    const btn = document.getElementById('login-submit-btn');
+    if (!errBox || !btn) return;
+
+    const tick = () => {
+      const lock = getLockState();
+      const remainingMs = lock.lockedUntil - Date.now();
+      if (remainingMs > 0) {
+        const mins = Math.floor(remainingMs / 60000);
+        const secs = Math.ceil((remainingMs % 60000) / 1000);
+        btn.disabled = true;
+        errBox.innerHTML = `<div class="notice-error">Çok fazla hatalı deneme nedeniyle giriş geçici olarak kilitlendi. Kalan süre: <strong>${mins} dk ${String(secs).padStart(2, '0')} sn</strong></div>`;
+      } else {
+        btn.disabled = false;
+        clearInterval(lockoutTicker);
+      }
+    };
+
+    if (getLockState().lockedUntil > Date.now()) {
+      tick();
+      lockoutTicker = setInterval(tick, 1000);
+    } else {
+      btn.disabled = false;
+    }
+  }
+
+  /* Inactivity Auto-Lock */
+  function resetIdleTimer() {
+    clearTimeout(idleTimer);
+    if (!isAuthenticated) return;
+    idleTimer = setTimeout(() => {
+      lockPanel('20 dakika işlem yapılmadığı için oturum güvenliğiniz gereği kilitlendi.');
+    }, IDLE_TIMEOUT_MS);
+  }
+
+  function bindIdleListeners() {
+    ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach((evt) => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+  }
+
+  function lockPanel(reasonMsg) {
+    isAuthenticated = false;
+    clearTimeout(idleTimer);
+    const content = document.getElementById('admin-content');
+    if (content) content.innerHTML = '';
+    const passInput = document.getElementById('login-password');
+    if (passInput) passInput.value = '';
+    showAuthGate(reasonMsg);
+  }
 
   function showToast(msg) {
     const el = document.getElementById('panel-toast');
@@ -39,10 +238,11 @@
     clearTimeout(showToast._t);
     showToast._t = setTimeout(() => {
       el.textContent = '';
-    }, 3400);
+    }, 3600);
   }
 
   function persist(msg) {
+    if (!isAuthenticated) return;
     Store.saveState(state);
     updateBadges();
     if (msg) showToast(msg);
@@ -63,26 +263,38 @@
   }
 
   function exportJsonData() {
+    if (!isAuthenticated) return;
     Store.downloadFile('site-data.json', JSON.stringify(state, null, 2), 'application/json;charset=utf-8');
     showToast('site-data.json indirildi — GitHub assets/data/ klasörüne yükleyebilirsiniz.');
   }
 
+  function safeCsvCell(val) {
+    let s = String(val == null ? '' : val);
+    // Neutralize Excel/Sheets formula injection characters
+    if (/^[=+\-@\t\r]/.test(s)) {
+      s = "'" + s;
+    }
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+
   function exportLeadsCsv() {
+    if (!isAuthenticated) return;
     const headers = ['Tarih', 'Ad Soyad', 'Firma', 'E-posta', 'Telefon', 'Hizmet', 'Kaynak', 'Durum', 'Hesaplama', 'Mesaj'];
     const rows = (state.leads || []).map((l) =>
       [l.createdAt, l.fullName, l.company, l.email, l.phone, l.serviceInterest, l.source, l.status, l.metricsSummary || '', l.message]
-        .map((v) => `"${String(v || '').replace(/"/g, '""')}"`)
+        .map(safeCsvCell)
         .join(',')
     );
-    const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    const csv = '\uFEFF' + [headers.map(safeCsvCell).join(','), ...rows].join('\n');
     Store.downloadFile('limco-talepler.csv', csv, 'text/csv;charset=utf-8');
-    showToast('limco-talepler.csv indirildi.');
+    showToast('limco-talepler.csv güvenli biçimde indirildi.');
   }
 
   /* =========================================================
      TAB RENDERERS
   ========================================================= */
   function renderTab() {
+    if (!isAuthenticated) return;
     const container = document.getElementById('admin-content');
     const titleEl = document.getElementById('admin-page-title');
     if (!container) return;
@@ -107,7 +319,6 @@
     const pubPosts = (state.posts || []).filter((p) => p.status === 'published').length;
     const newLeads = (state.leads || []).filter((l) => l.status === 'Yeni').length;
     const totalFaqs = (state.faqs || []).length;
-
     const recentLeads = (state.leads || []).slice(0, 5);
     const providerLabel =
       state.settings.formProvider === 'formspree'
@@ -161,18 +372,18 @@
         </div>
 
         <div class="admin-card">
-          <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">GitHub Pages Yayınlama Akışı</h2>
+          <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 12px;">GitHub Pages Yayınlama &amp; Güvenlik</h2>
           <p style="font-size: 13.5px; color: var(--ink-muted); line-height: 1.65; margin-bottom: 14px;">
-            Bu panel tamamen tarayıcı tarafında (<strong>localStorage</strong>) çalışır. Yaptığınız değişiklikler bu tarayıcıda canlı sitede hemen görünür. Tüm ziyaretçiler için kalıcı hale getirmek üzere:
+            Oturumunuz yalnızca tarayıcı belleğinde tutulur ve 20 dakika işlem yapılmazsa otomatik kilitlenir. Değişiklikleri canlı sitede tüm ziyaretçilere yansıtmak için:
           </p>
           <ol style="font-size: 13px; color: var(--ink-secondary); padding-left: 18px; margin: 0 0 16px; line-height: 1.7;">
             <li><strong>site-data.json İndir</strong> butonuna tıklayın.</li>
-            <li>İndirilen dosyayı GitHub deponuzdaki <code>assets/data/site-data.json</code> dosyasının üzerine yükleyip commit edin.</li>
-            <li>Form iletim modu: <strong>${esc(providerLabel)}</strong> (Ayarlar sekmesinden Formspree / Web3Forms ekleyebilirsiniz).</li>
+            <li>İndirilen dosyayı GitHub deponuzda <code>assets/data/site-data.json</code> üzerine yükleyip 2FA korumalı hesabınızla commit edin.</li>
+            <li>Form iletim modu: <strong>${esc(providerLabel)}</strong>.</li>
           </ol>
           <div style="display: flex; flex-wrap: wrap; gap: 8px;">
             <button type="button" class="btn btn-primary btn-sm" id="ov-export-json">site-data.json İndir</button>
-            <button type="button" class="btn btn-outline btn-sm" id="ov-go-settings">Form &amp; SEO Ayarları</button>
+            <button type="button" class="btn btn-outline btn-sm" id="ov-go-settings">Güvenlik &amp; SEO Ayarları</button>
           </div>
         </div>
       </div>
@@ -247,7 +458,7 @@
               </select>
             </div>
             <div class="field">
-              <label>Görsel Yolu / URL</label>
+              <label>Görsel Yolu / HTTPS URL</label>
               <input type="text" id="sl-img-url" class="input" value="${esc(editing?.imageUrl || './assets/images/hero-sustainability.jpg')}" required />
             </div>
           </div>
@@ -273,7 +484,7 @@
               (s, i) => `
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; padding: 14px; border: 1px solid var(--border); border-radius: 10px;">
               <div style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 240px;">
-                <img src="${esc(s.imageUrl)}" alt="" style="width: 84px; height: 52px; object-fit: cover; border-radius: 6px; background: var(--limco-800);" />
+                <img src="${esc(Store.sanitizeUrl(s.imageUrl, { fallback: './assets/images/hero-sustainability.jpg' }))}" alt="" style="width: 84px; height: 52px; object-fit: cover; border-radius: 6px; background: var(--limco-800);" />
                 <div>
                   <div style="font-size: 14px; font-weight: 700;">0${i + 1} · ${esc(s.title)}</div>
                   <div style="font-size: 12px; color: var(--ink-muted);">${esc(s.kicker)} · ${s.active !== false ? 'Aktif' : 'Pasif'}</div>
@@ -303,6 +514,9 @@
 
     root.querySelector('#slide-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
+      const safeImg = Store.sanitizeUrl(root.querySelector('#sl-img-url').value.trim(), {
+        fallback: './assets/images/hero-sustainability.jpg',
+      });
       const payload = {
         id: editing ? editing.id : 'slide-' + Date.now(),
         order: editing ? editing.order : slides.length + 1,
@@ -311,8 +525,8 @@
         title: root.querySelector('#sl-title').value.trim(),
         subtitle: root.querySelector('#sl-subtitle').value.trim(),
         ctaLabel: root.querySelector('#sl-cta-label').value.trim() || 'Teklif Al',
-        ctaTarget: root.querySelector('#sl-cta-target').value,
-        imageUrl: root.querySelector('#sl-img-url').value.trim(),
+        ctaTarget: Store.slugifyTr(root.querySelector('#sl-cta-target').value) || 'iletisim',
+        imageUrl: safeImg,
         imageAlt: root.querySelector('#sl-img-alt').value.trim(),
         active: root.querySelector('#sl-active').checked,
       };
@@ -434,7 +648,7 @@
                 </select>
               </div>
               <div class="field">
-                <label>Görsel Yolu</label>
+                <label>Görsel Yolu / HTTPS URL</label>
                 <input type="text" id="pe-img-url" class="input" value="${esc(p.imageUrl)}" />
               </div>
             </div>
@@ -445,7 +659,7 @@
             </div>
 
             <div class="field">
-              <label>AEO Doğrudan Yanıt / Yönetici Özeti (Yapay Zeka &amp; Snippet Kutusu)</label>
+              <label>AEO Doğrudan Yanıt / Yönetici Özeti</label>
               <textarea id="pe-aeo" class="textarea" rows="3">${esc(p.aeoSummary)}</textarea>
             </div>
 
@@ -454,7 +668,6 @@
               <textarea id="pe-content" class="textarea" rows="7">${esc(contentStr)}</textarea>
             </div>
 
-            <!-- Live Google SERP Preview -->
             <div style="padding: 16px; border-radius: 10px; background: var(--canvas); border: 1px solid var(--border);">
               <div style="font-size: 11.5px; font-weight: 700; color: var(--limco-800); margin-bottom: 10px;">CANLI GOOGLE SERP &amp; SEO ÖNİZLEMESİ</div>
               <div style="background: #fff; padding: 14px; border-radius: 8px; border: 1px solid var(--border-subtle); margin-bottom: 14px;">
@@ -526,7 +739,7 @@
           category: root.querySelector('#pe-cat').value.trim() || 'Mevzuat',
           status: root.querySelector('#pe-status').value,
           publishedAt: root.querySelector('#pe-date').value || new Date().toISOString().slice(0, 10),
-          imageUrl: root.querySelector('#pe-img-url').value.trim(),
+          imageUrl: Store.sanitizeUrl(root.querySelector('#pe-img-url').value.trim(), { fallback: './assets/images/blog-cbam.jpg' }),
           excerpt: root.querySelector('#pe-excerpt').value.trim(),
           aeoSummary: root.querySelector('#pe-aeo').value.trim(),
           content: root
@@ -870,9 +1083,10 @@
     );
   }
 
-  /* 7. SETTINGS, FORM PROVIDER & JSON IMPORT/EXPORT */
+  /* 7. SETTINGS, PASSWORD SECURITY, FORM PROVIDER & JSON IMPORT/EXPORT */
   function renderSettings(root) {
     const s = state.settings;
+    const cred = loadStoredCredential();
     const jsonLd = JSON.stringify(Store.buildJsonLd(state), null, 2);
 
     root.innerHTML = `
@@ -885,7 +1099,7 @@
             <div class="field"><label>Telefon</label><input id="st-phone" class="input" value="${esc(s.phone)}" /></div>
             <div class="field"><label>WhatsApp Numarası (Ülke Koduyla, Sadece Rakam)</label><input id="st-wa" class="input font-mono" value="${esc(s.whatsappNumber || '905323935387')}" /></div>
             <div class="field"><label>E-posta</label><input id="st-email" class="input" value="${esc(s.email)}" /></div>
-            <div class="field"><label>Alan Adı (Canonical URL)</label><input id="st-web" class="input" value="${esc(s.website)}" /></div>
+            <div class="field"><label>Alan Adı (Canonical HTTPS URL)</label><input id="st-web" class="input" value="${esc(s.website)}" /></div>
             <div class="field"><label>Adres</label><input id="st-addr" class="input" value="${esc(s.address)}" /></div>
             <div class="field"><label>Şehir</label><input id="st-city" class="input" value="${esc(s.city)}" /></div>
             <div class="field"><label>GEO Enlem (Latitude)</label><input id="st-lat" class="input font-mono" value="${esc(s.geoLatitude)}" /></div>
@@ -897,7 +1111,7 @@
         <div class="admin-card">
           <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 8px;">Backend’siz Form İletim Ayarı (GitHub Pages)</h2>
           <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 14px;">
-            Statik sitede İletişim &amp; Teklif Al formlarının nasıl iletileceğini seçin. Ücretsiz <strong>Formspree</strong> veya <strong>Web3Forms</strong> hesabı bağlayabilir ya da sıfır kurulumla <strong>Doğrudan E-posta + WhatsApp</strong> modunda kullanabilirsiniz.
+            Güvenlik gereği yalnızca resmi <code>https://formspree.io/...</code> veya <code>Web3Forms</code> uç noktaları kabul edilir.
           </p>
           <div class="form-grid-2">
             <div class="field">
@@ -909,7 +1123,7 @@
               </select>
             </div>
             <div class="field">
-              <label>Formspree URL (Örn. https://formspree.io/f/xxxxxx)</label>
+              <label>Formspree URL (https://formspree.io/f/xxxxxx)</label>
               <input id="st-form-endpoint" class="input font-mono" value="${esc(s.formEndpoint || '')}" placeholder="https://formspree.io/f/..." />
             </div>
           </div>
@@ -923,15 +1137,30 @@
           <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 14px;">Global SEO &amp; AEO Ayarları</h2>
           <div class="field" style="margin-bottom: 12px;"><label>Global SEO Title</label><input id="st-seo-title" class="input" value="${esc(s.globalSeoTitle)}" /></div>
           <div class="field" style="margin-bottom: 12px;"><label>Global SEO Meta Description</label><textarea id="st-seo-desc" class="textarea" rows="2">${esc(s.globalSeoDescription)}</textarea></div>
-          <div class="field"><label>AEO Kurumsal Tanım (Schema.org Description)</label><textarea id="st-aeo" class="textarea" rows="3">${esc(s.aeoEntityStatement)}</textarea></div>
-          <div style="margin-top: 16px;"><button type="submit" class="btn btn-primary">Tüm Ayarları Kaydet</button></div>
+          <div class="field"><label>AEO Kurumsal Tanım</label><textarea id="st-aeo" class="textarea" rows="3">${esc(s.aeoEntityStatement)}</textarea></div>
+          <div style="margin-top: 16px;"><button type="submit" class="btn btn-primary">Ayarları Kaydet</button></div>
         </div>
       </form>
+
+      <!-- PASSWORD CHANGE CARD -->
+      <div class="admin-card" style="margin-top: 20px;">
+        <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 6px;">Yönetici Parolasını Değiştir</h2>
+        <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 14px;">
+          Kayıtlı yönetici: <strong>${esc(cred?.email || '')}</strong> · Parolanız PBKDF2-SHA256 (210.000 tur) + rastgele tuz ile özetlenerek saklanır.
+        </p>
+        <form id="pw-change-form" autocomplete="off" style="display: flex; flex-direction: column; gap: 12px; max-width: 520px;">
+          <div class="field"><label>Mevcut Parola *</label><input type="password" id="pw-cur" class="input" required autocomplete="current-password" /></div>
+          <div class="field"><label>Yeni Güçlü Parola (En az 10 karakter, büyük/küçük harf, rakam, sembol) *</label><input type="password" id="pw-new" class="input" required autocomplete="new-password" /></div>
+          <div class="field"><label>Yeni Parola Tekrar *</label><input type="password" id="pw-confirm" class="input" required autocomplete="new-password" /></div>
+          <div id="pw-change-msg"></div>
+          <div><button type="submit" class="btn btn-primary btn-sm">Parolayı Güncelle</button></div>
+        </form>
+      </div>
 
       <div class="admin-card" style="margin-top: 20px;">
         <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 8px;">JSON Veri Yedekleme, İçe Aktarma &amp; GitHub Yayınlama</h2>
         <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 16px;">
-          Tüm slaytlar, hizmetler, blog yazıları, SSS ve ayarları tek bir <code>site-data.json</code> dosyası olarak dışa aktarın veya mevcut bir JSON yedeğini panele geri yükleyin.
+          İçe aktarılan JSON dosyaları boyut (maks. 2 MB), zararlı anahtar ve URL şeması denetiminden geçirilir.
         </p>
         <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
           <button type="button" class="btn btn-primary btn-sm" id="st-export-json">site-data.json İndir</button>
@@ -951,6 +1180,11 @@
 
     root.querySelector('#settings-form').addEventListener('submit', (e) => {
       e.preventDefault();
+      const rawEndpoint = root.querySelector('#st-form-endpoint').value.trim();
+      if (rawEndpoint && !Store.isSafeFormspreeEndpoint(rawEndpoint)) {
+        showToast('Geçersiz Formspree adresi — yalnızca https://formspree.io/... kabul edilir.');
+        return;
+      }
       state.settings = {
         ...state.settings,
         brandName: root.querySelector('#st-brand').value.trim(),
@@ -958,21 +1192,51 @@
         phone: root.querySelector('#st-phone').value.trim(),
         whatsappNumber: root.querySelector('#st-wa').value.replace(/\D+/g, ''),
         email: root.querySelector('#st-email').value.trim(),
-        website: root.querySelector('#st-web').value.trim(),
+        website: Store.sanitizeUrl(root.querySelector('#st-web').value.trim(), { fallback: 'https://www.limco.com.tr' }),
         address: root.querySelector('#st-addr').value.trim(),
         city: root.querySelector('#st-city').value.trim(),
         geoLatitude: root.querySelector('#st-lat').value.trim(),
         geoLongitude: root.querySelector('#st-lng').value.trim(),
         serviceArea: root.querySelector('#st-area').value.trim(),
         formProvider: root.querySelector('#st-form-provider').value,
-        formEndpoint: root.querySelector('#st-form-endpoint').value.trim(),
+        formEndpoint: rawEndpoint,
         web3FormsKey: root.querySelector('#st-w3f-key').value.trim(),
         globalSeoTitle: root.querySelector('#st-seo-title').value.trim(),
         globalSeoDescription: root.querySelector('#st-seo-desc').value.trim(),
         aeoEntityStatement: root.querySelector('#st-aeo').value.trim(),
       };
-      persist('Ayarlar kaydedildi.');
+      persist('Ayarlar güvenle kaydedildi.');
       renderTab();
+    });
+
+    root.querySelector('#pw-change-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const curPw = root.querySelector('#pw-cur').value;
+      const newPw = root.querySelector('#pw-new').value;
+      const confirmPw = root.querySelector('#pw-confirm').value;
+      const msgBox = root.querySelector('#pw-change-msg');
+      const stored = loadStoredCredential();
+
+      if (!stored) return;
+      const derived = await derivePasswordHash(curPw, hexToBytes(stored.saltHex), stored.iterations);
+      if (!timingSafeEqualHex(derived, stored.hashHex)) {
+        msgBox.innerHTML = '<div class="notice-error">Mevcut parolanız hatalı.</div>';
+        return;
+      }
+      if (!evaluatePasswordPolicy(newPw).valid) {
+        msgBox.innerHTML =
+          '<div class="notice-error">Yeni parola en az 10 karakter olmalı; büyük harf, küçük harf, rakam ve özel karakter içermelidir.</div>';
+        return;
+      }
+      if (newPw !== confirmPw) {
+        msgBox.innerHTML = '<div class="notice-error">Yeni parola ve tekrarı eşleşmiyor.</div>';
+        return;
+      }
+
+      await saveNewCredential(stored.email, newPw);
+      root.querySelector('#pw-change-form').reset();
+      msgBox.innerHTML = '<div class="notice-success">Yönetici parolanız yeni tuzlanmış PBKDF2 özetle güncellendi.</div>';
+      showToast('Parola güncellendi.');
     });
 
     root.querySelector('#st-export-json').addEventListener('click', exportJsonData);
@@ -980,16 +1244,21 @@
     root.querySelector('#st-import-json').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      if (file.size > MAX_IMPORT_BYTES) {
+        showToast('Dosya boyutu 2 MB sınırını aşıyor.');
+        return;
+      }
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const parsed = JSON.parse(String(reader.result || ''));
           if (!parsed || !parsed.settings || !Array.isArray(parsed.services)) {
-            showToast('Geçersiz JSON formatı.');
+            showToast('Geçersiz JSON yapısı.');
             return;
           }
-          state = parsed;
-          persist('JSON verisi başarıyla içe aktarıldı.');
+          const base = await Store.loadState();
+          state = Store.sanitizeState(parsed, base);
+          persist('JSON verisi güvenlik denetiminden geçirilerek içe aktarıldı.');
           renderTab();
         } catch {
           showToast('JSON dosyası okunamadı.');
@@ -1007,18 +1276,39 @@
   }
 
   /* =========================================================
-     AUTH & BOOTSTRAP
+     AUTH VIEWS & BOOTSTRAP
   ========================================================= */
   function showAppView() {
-    document.getElementById('panel-login-view').style.display = 'none';
+    document.getElementById('panel-auth-gate').style.display = 'none';
     document.getElementById('panel-app-view').style.display = 'flex';
+    resetIdleTimer();
     updateBadges();
     renderTab();
   }
 
-  function showLoginView() {
+  function showAuthGate(noticeMsg) {
     document.getElementById('panel-app-view').style.display = 'none';
-    document.getElementById('panel-login-view').style.display = 'flex';
+    document.getElementById('panel-auth-gate').style.display = 'flex';
+
+    const hasCred = Boolean(loadStoredCredential());
+    const setupView = document.getElementById('panel-setup-view');
+    const loginView = document.getElementById('panel-login-view');
+    const subtitle = document.getElementById('auth-subtitle');
+    const loginErr = document.getElementById('login-error');
+
+    if (hasCred) {
+      setupView.style.display = 'none';
+      loginView.style.display = 'block';
+      subtitle.textContent = 'Yetkili Girişi';
+      if (noticeMsg && loginErr) {
+        loginErr.innerHTML = `<div class="notice-error">${esc(noticeMsg)}</div>`;
+      }
+      updateLockoutUI();
+    } else {
+      setupView.style.display = 'block';
+      loginView.style.display = 'none';
+      subtitle.textContent = 'İlk Kurulum — Yönetici Hesabı';
+    }
   }
 
   function handleResponsiveSidebar() {
@@ -1041,10 +1331,121 @@
   document.addEventListener('DOMContentLoaded', async () => {
     state = await Store.loadState();
     handleResponsiveSidebar();
+    bindIdleListeners();
+
+    // Live password policy indicator on First-Run Setup
+    const setupPwInput = document.getElementById('setup-password');
+    if (setupPwInput) {
+      setupPwInput.addEventListener('input', () => {
+        const res = evaluatePasswordPolicy(setupPwInput.value);
+        document.getElementById('pw-len')?.classList.toggle('pw-ok', res.len);
+        document.getElementById('pw-upper')?.classList.toggle('pw-ok', res.upper);
+        document.getElementById('pw-lower')?.classList.toggle('pw-ok', res.lower);
+        document.getElementById('pw-num')?.classList.toggle('pw-ok', res.num);
+        document.getElementById('pw-sym')?.classList.toggle('pw-ok', res.sym);
+      });
+    }
+
+    // First-Run Admin Account Creation
+    document.getElementById('panel-setup-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('setup-email').value.trim().toLowerCase();
+      const pw = document.getElementById('setup-password').value;
+      const pw2 = document.getElementById('setup-password-confirm').value;
+      const errBox = document.getElementById('setup-error');
+
+      if (!email || !email.includes('@')) {
+        errBox.innerHTML = '<div class="notice-error">Geçerli bir yönetici e-posta adresi girin.</div>';
+        return;
+      }
+      if (!evaluatePasswordPolicy(pw).valid) {
+        errBox.innerHTML =
+          '<div class="notice-error">Parola tüm güvenlik kriterlerini karşılamalıdır (en az 10 karakter, büyük/küçük harf, rakam ve özel karakter).</div>';
+        return;
+      }
+      if (pw !== pw2) {
+        errBox.innerHTML = '<div class="notice-error">Girilen parolalar eşleşmiyor.</div>';
+        return;
+      }
+
+      try {
+        await saveNewCredential(email, pw);
+        clearLockState();
+        errBox.innerHTML = '';
+        document.getElementById('panel-setup-form').reset();
+        isAuthenticated = true;
+        showAppView();
+        showToast('Yönetici hesabınız PBKDF2-SHA256 ile güvenle oluşturuldu.');
+      } catch (err) {
+        errBox.innerHTML = `<div class="notice-error">${esc(err.message || 'Şifreleme hatası.')}</div>`;
+      }
+    });
+
+    // Hardened Login Verification with Lockout & Minimum Delay
+    document.getElementById('panel-login-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const lock = getLockState();
+      if (lock.lockedUntil > Date.now()) {
+        updateLockoutUI();
+        return;
+      }
+
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+      const submitBtn = document.getElementById('login-submit-btn');
+      const stored = loadStoredCredential();
+
+      if (!stored) {
+        showAuthGate();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Doğrulanıyor...';
+      const started = Date.now();
+
+      let valid = false;
+      try {
+        const derived = await derivePasswordHash(pass, hexToBytes(stored.saltHex), stored.iterations);
+        const emailMatches = timingSafeEqualHex(email, stored.email);
+        const hashMatches = timingSafeEqualHex(derived, stored.hashHex);
+        valid = emailMatches && hashMatches;
+      } catch {
+        valid = false;
+      }
+
+      // Minimum 350ms verification floor against rapid automated guessing
+      const elapsed = Date.now() - started;
+      if (elapsed < 350) {
+        await new Promise((r) => setTimeout(r, 350 - elapsed));
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Güvenli Giriş Yap';
+
+      if (valid) {
+        clearLockState();
+        errBox.innerHTML = '';
+        document.getElementById('panel-login-form').reset();
+        isAuthenticated = true;
+        showAppView();
+      } else {
+        const nextLock = recordFailedLogin();
+        document.getElementById('login-password').value = '';
+        if (nextLock.lockedUntil > Date.now()) {
+          updateLockoutUI();
+        } else {
+          const left = Math.max(0, 5 - nextLock.attempts);
+          errBox.innerHTML = `<div class="notice-error">E-posta veya parola hatalı. (${left} deneme hakkı kaldı)</div>`;
+        }
+      }
+    });
 
     // Navigation bindings
     document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (!isAuthenticated) return;
         currentTab = btn.dataset.tab;
         editingSlideId = null;
         editingPostId = null;
@@ -1057,34 +1458,9 @@
 
     document.getElementById('sidebar-export-json')?.addEventListener('click', exportJsonData);
     document.getElementById('panel-logout-btn')?.addEventListener('click', () => {
-      sessionStorage.removeItem(AUTH_SESSION_KEY);
-      showLoginView();
+      lockPanel('Güvenli çıkış yapıldı.');
     });
 
-    document.getElementById('fill-demo-credentials')?.addEventListener('click', () => {
-      document.getElementById('login-email').value = ADMIN_EMAIL;
-      document.getElementById('login-password').value = ADMIN_PASS;
-    });
-
-    document.getElementById('panel-login-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim().toLowerCase();
-      const pass = document.getElementById('login-password').value;
-      const errBox = document.getElementById('login-error');
-
-      if (email === ADMIN_EMAIL && pass === ADMIN_PASS) {
-        errBox.innerHTML = '';
-        sessionStorage.setItem(AUTH_SESSION_KEY, '1');
-        showAppView();
-      } else {
-        errBox.innerHTML = '<div class="notice-error">Hatalı yönetici e-postası veya parola.</div>';
-      }
-    });
-
-    if (sessionStorage.getItem(AUTH_SESSION_KEY) === '1') {
-      showAppView();
-    } else {
-      showLoginView();
-    }
+    showAuthGate();
   });
 })();
