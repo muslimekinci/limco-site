@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sayfa Yönlendiriliyor | LIMCO Mühendislik</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/jpeg" href="./assets/images/limco-logo-mark.jpg" />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <script>
+      (function () {
+        var rawPath = decodeURIComponent(window.location.pathname || '').toLowerCase().replace(/\/+$/, '');
+        var routes = {
+          '/ana-sayfa': './index.html',
+          '/anasayfa': './index.html',
+          '/hizmetler': './index.html#hizmetler',
+          '/hizmetlerimiz': './index.html#hizmetler',
+          '/karbon-ayak-izi': './index.html#hesaplayici',
+          '/su-ayak-izi': './index.html#hesaplayici',
+          '/skdm': './index.html#hizmetler',
+          '/cbam': './index.html#hizmetler',
+          '/hakkimizda': './hakkimizda.html',
+          '/hakkımızda': './hakkimizda.html',
+          '/kurumsal': './hakkimizda.html',
+          '/blog': './index.html#blog',
+          '/sss': './index.html#sss',
+          '/iletisim': './index.html#iletisim',
+          '/iletişim': './index.html#iletisim',
+          '/teklif': './index.html#iletisim',
+          '/yonetim': './panel.html',
+          '/panel': './panel.html'
+        };
+        if (routes[rawPath]) {
+          window.location.replace(routes[rawPath]);
+        }
+      })();
+    </script>
+  </head>
+  <body style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;">
+    <main style="max-width: 500px; width: 100%; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 40px; text-align: center;">
+      <div style="width: 56px; height: 56px; margin: 0 auto 18px; border-radius: 8px; overflow: hidden; background: var(--limco-800);">
+        <img src="./assets/images/limco-logo-mark.jpg" alt="LIMCO Mühendislik" style="width: 100%; height: 100%; object-fit: cover;" />
+      </div>
+      <p class="font-mono" style="font-size: 12px; color: var(--gold); font-weight: 600; margin-bottom: 8px;">404 · SAYFA BULUNAMADI</p>
+      <h1 style="font-size: 24px; font-weight: 700; margin-bottom: 12px;">Aradığınız Adres Taşınmış Olabilir</h1>
+      <p style="font-size: 14.5px; color: var(--ink-muted); margin-bottom: 24px;">
+        LIMCO Mühendislik web sitesi yenilendi. Ana sayfadan hizmetlerimize, karbon hesaplayıcımıza ve iletişim kanallarımıza ulaşabilirsiniz.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+        <a href="./index.html" class="btn btn-primary">Ana Sayfaya Dön</a>
+        <a href="./index.html#hizmetler" class="btn btn-outline">Hizmetlerimiz</a>
+        <a href="./index.html#iletisim" class="btn btn-outline">İletişim</a>
+      </div>
+    </main>
+  </body>
+</html>

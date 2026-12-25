@@ -8,43 +8,728 @@
       name="description"
       content="LIMCO Mühendislik ile ISO 14064-1 karbon ayak izi, ISO 14046 su ayak izi, SKDM (CBAM) beyanı, Yeşil OSB ve kurumsal sürdürülebilirlik süreçlerinizi yönetin."
     />
-    <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />
-    <meta name="author" content="LIMCO Mühendislik" />
+    <meta
+      name="keywords"
+      content="LIMCO Mühendislik, karbon ayak izi analizi, ISO 14064-1, SKDM, CBAM beyanı, su ayak izi ISO 14046, Yeşil OSB danışmanlığı, TSRS, ESG, Diyarbakır çevre mühendisliği"
+    />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://www.limco.com.tr/" />
+    <link rel="icon" type="image/jpeg" href="./assets/images/limco-logo-mark.jpg" />
 
-    <!-- GEO Metadata (Diyarbakır / Türkiye) -->
+    <!-- OpenGraph & Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:site_name" content="LIMCO Mühendislik" />
+    <meta property="og:url" content="https://www.limco.com.tr/" />
+    <meta property="og:title" content="LIMCO Mühendislik – Karbon Ayak İzi, SKDM ve Çevre Danışmanlığı" />
+    <meta
+      property="og:description"
+      content="ISO 14064-1 karbon ayak izi, AB SKDM (CBAM) beyanı, ISO 14046 su ayak izi, Yeşil OSB ve kurumsal sürdürülebilirlik mühendisliği."
+    />
+    <meta property="og:image" content="https://www.limco.com.tr/assets/images/hero-sustainability.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="LIMCO Mühendislik – Sürdürülebilirlik ve Çevre Danışmanlığı" />
+    <meta
+      name="twitter:description"
+      content="Be responsible. Save the World. ISO 14064-1, SKDM (CBAM), ISO 14046 ve Yeşil OSB danışmanlığı."
+    />
+
+    <!-- GEO Meta Tags -->
     <meta name="geo.region" content="TR-21" />
     <meta name="geo.placename" content="Kayapınar, Diyarbakır, Türkiye" />
     <meta name="geo.position" content="37.9250;40.1833" />
     <meta name="ICBM" content="37.9250, 40.1833" />
 
-    <!-- OpenGraph Social Metadata -->
-    <meta property="og:type" content="website" />
-    <meta property="og:locale" content="tr_TR" />
-    <meta property="og:site_name" content="LIMCO Mühendislik" />
-    <meta property="og:title" content="LIMCO Mühendislik – Karbon Ayak İzi, SKDM ve Çevre Danışmanlığı" />
-    <meta
-      property="og:description"
-      content="ISO 14064-1 karbon ayak izi, ISO 14046 su ayak izi, AB SKDM (CBAM) beyanı, Yeşil OSB ve çevresel uyum danışmanlığında bilimsel ve ölçülebilir çözümler."
-    />
-
-    <!-- Twitter / X Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="LIMCO Mühendislik – Karbon Ayak İzi, SKDM ve Çevre Danışmanlığı" />
-    <meta
-      name="twitter:description"
-      content="Be responsible. Save the World. Karbon ayak izi, su ayak izi, SKDM (CBAM) ve Yeşil Dönüşüm mühendislik danışmanlığı."
-    />
-
-    <!-- Fonts: Plus Jakarta Sans (Display) + Manrope (Body) + JetBrains Mono (Tabular / Schema) -->
+    <!-- Typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
   </head>
-  <body class="bg-[#F7F8F5] text-[#111C15] antialiased selection:bg-[#084C22] selection:text-white">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body>
+    <a href="#ana-icerik" class="sr-only">Ana içeriğe atla</a>
+
+    <!-- 3-Zone Top Bar -->
+    <header class="site-header" id="site-header">
+      <div class="container header-inner">
+        <!-- Zone 1: Brand -->
+        <a href="#giris" class="brand-link" aria-label="LIMCO Mühendislik Ana Sayfa">
+          <span class="brand-logo-box">
+            <img src="./assets/images/limco-logo-mark.jpg" alt="LIMCO Mühendislik Logosu" width="40" height="40" />
+          </span>
+          <span class="brand-wordmark">LIMCO</span>
+        </a>
+
+        <!-- Zone 2: Primary Navigation -->
+        <nav class="nav-links" aria-label="Ana Menü">
+          <a href="#hizmetler" class="nav-link" data-nav-section="hizmetler">Hizmetler</a>
+          <a href="#hesaplayici" class="nav-link" data-nav-section="hesaplayici">Hesaplayıcı</a>
+          <a href="#blog" class="nav-link" data-nav-section="blog">Blog</a>
+          <a href="./hakkimizda.html" class="nav-link">Hakkımızda</a>
+          <a href="#iletisim" class="nav-link" data-nav-section="iletisim">İletişim</a>
+        </nav>
+
+        <!-- Zone 3: Single Primary Action + Mobile Trigger -->
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <a href="#iletisim" class="btn btn-white btn-sm header-cta">Teklif Al</a>
+          <button
+            type="button"
+            class="mobile-menu-btn"
+            id="mobile-menu-toggle"
+            aria-label="Menüyü aç veya kapat"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="7" x2="21" y2="7" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="17" x2="21" y2="17" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Drawer -->
+      <div class="mobile-drawer" id="mobile-drawer">
+        <nav aria-label="Mobil Menü">
+          <a href="#hizmetler" data-mobile-link>Hizmetler</a>
+          <a href="#hesaplayici" data-mobile-link>Karbon &amp; Su Hesaplayıcı</a>
+          <a href="#kurumsal" data-mobile-link>Kurumsal Yaklaşım</a>
+          <a href="./hakkimizda.html">Hakkımızda</a>
+          <a href="#blog" data-mobile-link>Mevzuat &amp; Blog</a>
+          <a href="#sss" data-mobile-link>Sık Sorulan Sorular</a>
+          <a href="#iletisim" data-mobile-link>İletişim</a>
+        </nav>
+        <div class="mobile-drawer-actions">
+          <a href="#iletisim" class="btn btn-primary" data-mobile-link>Ücretsiz Ön Analiz / Teklif Al</a>
+          <button type="button" class="btn btn-outline" id="mobile-compass-trigger">Site Pusulasını Aç</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="ana-icerik">
+      <!-- 1. HERO SLIDER + PROOF STRIP -->
+      <section class="hero-section" id="giris" aria-label="Öne Çıkan Uzmanlıklar">
+        <div class="hero-viewport" id="hero-slider">
+          <div id="hero-slides-bg"></div>
+          <div class="hero-scrim-1" aria-hidden="true"></div>
+          <div class="hero-scrim-2" aria-hidden="true"></div>
+
+          <div class="hero-content-wrap">
+            <div class="container">
+              <div class="hero-copy">
+                <p class="hero-kicker" id="hero-kicker">ISO 14064-1 · SKDM (CBAM) · TSRS &amp; ESG</p>
+                <h1 class="hero-title" id="hero-title">Sürdürülebilirlik Süreçlerinizi Bilimsel Veriyle Yönetin</h1>
+                <p class="hero-subtitle" id="hero-subtitle">
+                  Madencilikten enerjiye, üretimden ihracata kadar tüm tesisler için ölçülebilir karbon, su ve çevresel uyum yol haritaları tasarlıyoruz.
+                </p>
+                <div class="hero-actions">
+                  <a href="#iletisim" class="btn btn-white" id="hero-cta">Ücretsiz Ön Analiz Al</a>
+                  <span class="hero-std-ref" id="hero-std-ref">Avrupa Yeşil Mutabakatı &amp; MRV Uyumlu</span>
+                </div>
+              </div>
+
+              <div class="hero-controls">
+                <div class="hero-tabs" id="hero-tabs" role="tablist" aria-label="Slider başlıkları"></div>
+                <div class="hero-arrows">
+                  <span class="hero-counter tabular-nums" id="hero-counter">01 / 03</span>
+                  <button type="button" class="icon-btn-dark" id="hero-prev" aria-label="Önceki slayt">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                  </button>
+                  <button type="button" class="icon-btn-dark" id="hero-play-toggle" aria-label="Otomatik geçişi durdur">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                  </button>
+                  <button type="button" class="icon-btn-dark" id="hero-next" aria-label="Sonraki slayt">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Factual Proof Strip -->
+        <div class="proof-strip" id="proof-strip">
+          <div class="container">
+            <div class="proof-grid">
+              <div class="proof-cell">
+                <div class="proof-val accent tabular-nums" id="proof-exp">10+ Yıl</div>
+                <div class="proof-desc">Saha &amp; akademik çevre mühendisliği deneyimi</div>
+              </div>
+              <div class="proof-cell">
+                <div class="proof-val">ISO 14064 · 14046</div>
+                <div class="proof-desc">Uluslararası doğrulamaya hazır envanter raporları</div>
+              </div>
+              <div class="proof-cell">
+                <div class="proof-val">SKDM · TSRS · OSB</div>
+                <div class="proof-desc">AB ihracat uyumu, ESG ve TSE Yeşil OSB rehberliği</div>
+              </div>
+              <div class="proof-cell">
+                <div class="proof-val" id="proof-geo">Türkiye Geneli</div>
+                <div class="proof-desc">Diyarbakır merkezli yerinde tesis ve OSB saha desteği</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. SERVICES BENTO GRID -->
+      <section class="section" id="hizmetler" aria-labelledby="hizmetler-baslik">
+        <div class="container">
+          <div class="section-head-split">
+            <div>
+              <p class="section-kicker">Uzmanlık Alanlarımız · 6 Temel Mühendislik Hizmeti</p>
+              <h2 class="section-title" id="hizmetler-baslik">
+                Ölçülebilir Karbon, Su ve Çevresel Uyum Çözümleri
+              </h2>
+            </div>
+            <p class="section-lead">
+              Her hizmetimiz uluslararası doğrulama standartlarına göre yapılandırılır. Detaylı teknik kapsam, teslimat çıktıları ve AEO özet tanımını incelemek için hizmet kartına tıklayın.
+            </p>
+          </div>
+
+          <div class="services-grid" id="services-grid"></div>
+        </div>
+      </section>
+
+      <!-- 3. INTERACTIVE CARBON & WATER CALCULATOR -->
+      <section class="section section-white" id="hesaplayici" aria-labelledby="hesaplayici-baslik">
+        <div class="container">
+          <div class="section-head-split" style="margin-bottom: 36px;">
+            <div>
+              <p class="section-kicker">İnteraktif Ön Analiz Aracı · ISO 14064-1 &amp; ISO 14046</p>
+              <h2 class="section-title" id="hesaplayici-baslik">
+                Tesisinizin Yıllık Karbon veya Su Ayak İzini Hemen Hesaplayın
+              </h2>
+            </div>
+            <div style="display: flex; justify-content: flex-start;">
+              <div class="segmented" role="tablist" aria-label="Hesaplayıcı modu">
+                <button type="button" class="seg-btn active" id="calc-mode-carbon" role="tab" aria-selected="true">
+                  Karbon Ayak İzi (ISO 14064-1)
+                </button>
+                <button type="button" class="seg-btn" id="calc-mode-water" role="tab" aria-selected="false">
+                  Su Ayak İzi (ISO 14046)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="calc-layout">
+            <!-- Left: Inputs -->
+            <div class="calc-panel">
+              <div>
+                <div id="calc-carbon-inputs">
+                  <div class="form-grid-2">
+                    <div class="field">
+                      <label for="calc-electricity">Yıllık Elektrik Tüketimi (MWh)</label>
+                      <input type="number" id="calc-electricity" class="input tabular-nums" min="0" step="10" value="1800" />
+                    </div>
+                    <div class="field">
+                      <label for="calc-gas">Yıllık Doğalgaz Tüketimi (m³)</label>
+                      <input type="number" id="calc-gas" class="input tabular-nums" min="0" step="1000" value="120000" />
+                    </div>
+                    <div class="field">
+                      <label for="calc-diesel">Yıllık Araç / Makine Dizel (Litre)</label>
+                      <input type="number" id="calc-diesel" class="input tabular-nums" min="0" step="500" value="45000" />
+                    </div>
+                    <div class="field">
+                      <label for="calc-sector">Faaliyet Sektörü (Kapsam 3 Katsayısı)</label>
+                      <select id="calc-sector" class="select">
+                        <option value="0.22">İmalat / Metal / Alüminyum</option>
+                        <option value="0.28">Çimento / Madencilik / Ağır Sanayi</option>
+                        <option value="0.18">Tekstil / Gıda / Tarım</option>
+                        <option value="0.12">Hizmet / Lojistik / Enerji</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="calc-water-inputs" style="display: none;">
+                  <div class="form-grid-2">
+                    <div class="field">
+                      <label for="calc-water-process">Yıllık Proses &amp; Şebeke Suyu (m³)</label>
+                      <input type="number" id="calc-water-process" class="input tabular-nums" min="0" step="500" value="32000" />
+                    </div>
+                    <div class="field">
+                      <label for="calc-water-well">Kuyu / Yeraltı Suyu Çekimi (m³)</label>
+                      <input type="number" id="calc-water-well" class="input tabular-nums" min="0" step="500" value="14000" />
+                    </div>
+                    <div class="field">
+                      <label for="calc-water-recycle">Geri Kazanım Oranı (%)</label>
+                      <input type="number" id="calc-water-recycle" class="input tabular-nums" min="0" max="90" step="5" value="15" />
+                    </div>
+                    <div class="field">
+                      <label for="calc-water-basin">Bulunulan Havza Su Stresi</label>
+                      <select id="calc-water-basin" class="select">
+                        <option value="1.15">Düşük-Orta Stres Havzası</option>
+                        <option value="1.45" selected>Yüksek Su Stresi Havzası (Güneydoğu / İç Anadolu)</option>
+                        <option value="1.75">Kritik Su Kıtlığı Havzası</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Scope Distribution Bar -->
+              <div style="margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border);">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--ink);">
+                  <span id="calc-bar-title">Emisyon Dağılımı (Kapsam 1 · 2 · 3)</span>
+                  <span class="tabular-nums" id="calc-bar-total">1.482 tCO₂e</span>
+                </div>
+                <div class="scope-bar" aria-hidden="true">
+                  <div class="scope-1" id="scope-bar-1" style="width: 30%;"></div>
+                  <div class="scope-2" id="scope-bar-2" style="width: 50%;"></div>
+                  <div class="scope-3" id="scope-bar-3" style="width: 20%;"></div>
+                </div>
+                <div class="scope-legend tabular-nums" id="calc-legend"></div>
+                <p style="font-size: 11.5px; color: var(--ink-muted); margin-top: 12px;">
+                  Not: Ulusal şebeke emisyon faktörü (0,44 tCO₂e/MWh) ve IPCC 2006 varsayılan katsayılarına dayalı ön tahmindir. Akredite rapor için tesis bazlı veri doğrulaması yapılır.
+                </p>
+              </div>
+            </div>
+
+            <!-- Right: Live Result & Direct Lead Form -->
+            <div class="calc-result-card">
+              <div>
+                <p style="font-size: 12px; font-weight: 600; color: var(--gold-light); letter-spacing: 0.04em;" id="calc-result-kicker">
+                  TAHMİNİ YILLIK KURUMSAL KARBON AYAK İZİ
+                </p>
+                <div style="display: flex; align-items: baseline; gap: 10px; margin-top: 10px;">
+                  <span class="calc-big-num tabular-nums" id="calc-primary-value">1.482</span>
+                  <span style="font-size: 16px; font-weight: 600; color: rgba(255,255,255,0.8);" id="calc-primary-unit">tCO₂e / yıl</span>
+                </div>
+
+                <div class="calc-metrics-list tabular-nums" id="calc-metrics-list"></div>
+              </div>
+
+              <form id="calc-lead-form" style="display: flex; flex-direction: column; gap: 10px;">
+                <p style="font-size: 13px; font-weight: 600; color: #fff;">
+                  Bu Hesaplama İle Ücretsiz Ön Değerlendirme İsteyin
+                </p>
+                <div class="form-grid-2" style="gap: 10px;">
+                  <input type="text" id="calc-lead-name" class="input-dark" placeholder="Adınız Soyadınız *" required />
+                  <input type="text" id="calc-lead-company" class="input-dark" placeholder="Firma / Tesis Adı *" required />
+                </div>
+                <div class="form-grid-2" style="gap: 10px;">
+                  <input type="email" id="calc-lead-email" class="input-dark" placeholder="Kurumsal E-posta *" required />
+                  <input type="tel" id="calc-lead-phone" class="input-dark" placeholder="Telefon (+90 5xx...)" />
+                </div>
+                <button type="submit" class="btn btn-white" style="width: 100%; margin-top: 4px;">
+                  Sonuçları Gönder &amp; Teklif İste
+                </button>
+                <div id="calc-lead-feedback"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CORPORATE AUTHORITY & METHODOLOGY -->
+      <section class="section" id="kurumsal" aria-labelledby="kurumsal-baslik">
+        <div class="container">
+          <div class="corp-layout">
+            <!-- Brand Visual Card preserving authentic full logo -->
+            <div class="brand-showcase-card">
+              <div class="brand-showcase-inner">
+                <img
+                  src="./assets/images/limco-logo-full.jpg"
+                  alt="LIMCO Mühendislik — Be responsible. Save the World. www.limco.com.tr"
+                  loading="lazy"
+                />
+              </div>
+              <div class="brand-showcase-foot">
+                <span>Diyarbakır Merkez · Türkiye Geneli</span>
+                <span class="font-mono">TR-21 · 37.9250°N 40.1833°E</span>
+              </div>
+            </div>
+
+            <!-- Authentic LIMCO Story -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <p class="section-kicker">Kurumsal · Be responsible. Save the World.</p>
+                <h2 class="section-title" id="kurumsal-baslik">
+                  Çevre Mühendisliğinde Saha Deneyimi ve Akademik Derinlik
+                </h2>
+                <p class="section-lead" style="margin-top: 18px;">
+                  LIMCO Mühendislik; 10 yılı aşkın saha ve akademik çevre mühendisliği birikimini, günümüz sanayisinin en kritik dönüşüm başlıkları olan karbon ayak izi, su yönetimi, AB SKDM (CBAM) uyumu, TSRS/ESG raporlaması ve Yeşil OSB belgelendirmesi alanlarında tek çatı altında buluşturur.
+                </p>
+                <p class="section-lead" style="margin-top: 12px;">
+                  Yalnızca yasal zorunlulukları yerine getiren dosya danışmanlığı değil; enerji verimliliği, atık azaltımı ve karbon maliyeti optimizasyonu ile işletmenize somut finansal ve çevresel değer kazandıran mühendislik çözümleri üretiyoruz.
+                </p>
+
+                <div class="vm-grid">
+                  <div>
+                    <h3 style="font-size: 16px; font-weight: 700; color: var(--limco-800); margin-bottom: 6px;">Vizyonumuz</h3>
+                    <p style="font-size: 14px; color: var(--ink-muted); line-height: 1.65;">
+                      Sanayi, madencilik, enerji ve tarım sektörlerinde düşük karbonlu üretim ve kaynak verimliliğini ulusal rekabet gücüne dönüştüren referans mühendislik platformu olmak.
+                    </p>
+                  </div>
+                  <div>
+                    <h3 style="font-size: 16px; font-weight: 700; color: var(--limco-800); margin-bottom: 6px;">Misyonumuz</h3>
+                    <p style="font-size: 14px; color: var(--ink-muted); line-height: 1.65;">
+                      Bilimsel doğruluk, şeffaf veri analizi ve proaktif mevzuat takibiyle kurumların çevre performansını uluslararası doğrulama standartlarına taşımak.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 12px;">
+                <a href="./hakkimizda.html" class="btn btn-primary">Kurumsal Sayfamızı İnceleyin</a>
+                <a href="#iletisim" class="btn btn-outline">Uzman Ekibimizle Görüşün</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4-Step Engineering Methodology -->
+          <div style="margin-top: 56px;">
+            <p class="section-kicker">4 Aşamalı Çalışma Metodolojimiz</p>
+            <div class="method-grid">
+              <div class="method-card">
+                <div class="font-mono" style="font-size: 12px; color: var(--gold); font-weight: 600; margin-bottom: 10px;">01 / KEŞİF &amp; SINIRLAR</div>
+                <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 8px;">Saha Analizi ve Kapsam</h3>
+                <p style="font-size: 13.5px; color: var(--ink-muted); line-height: 1.6;">
+                  Tesis akış şeması, enerji sayaçları, proses girdileri ve yasal/ihracat yükümlülük sınırları yerinde belirlenir.
+                </p>
+              </div>
+              <div class="method-card">
+                <div class="font-mono" style="font-size: 12px; color: var(--gold); font-weight: 600; margin-bottom: 10px;">02 / VERİ &amp; MODELLEME</div>
+                <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 8px;">Emisyon ve Su Hesabı</h3>
+                <p style="font-size: 13.5px; color: var(--ink-muted); line-height: 1.6;">
+                  ISO 14064-1, ISO 14046 ve AB CBAM metodolojilerine uygun güncel katsayılarla belirsizlik analizi yapılır.
+                </p>
+              </div>
+              <div class="method-card">
+                <div class="font-mono" style="font-size: 12px; color: var(--gold); font-weight: 600; margin-bottom: 10px;">03 / DOĞRULAMA</div>
+                <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 8px;">Rapor ve Denetim Hazırlığı</h3>
+                <p style="font-size: 13.5px; color: var(--ink-muted); line-height: 1.6;">
+                  Akredite doğrulama kuruluşları, TSE Yeşil OSB denetçileri ve AB ithalatçıları için eksiksiz teknik dosya hazırlanır.
+                </p>
+              </div>
+              <div class="method-card">
+                <div class="font-mono" style="font-size: 12px; color: var(--gold); font-weight: 600; margin-bottom: 10px;">04 / AZALTIM</div>
+                <h3 style="font-size: 17px; font-weight: 700; margin-bottom: 8px;">Yol Haritası ve Takip</h3>
+                <p style="font-size: 13.5px; color: var(--ink-muted); line-height: 1.6;">
+                  Enerji verimliliği, yenilenebilir dönüşüm ve su geri kazanım senaryolarıyla yıllık performans sürekli izlenir.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. EDITORIAL BLOG & REGULATORY KNOWLEDGE HUB -->
+      <section class="section section-white" id="blog" aria-labelledby="blog-baslik">
+        <div class="container">
+          <div class="section-head-split" style="margin-bottom: 28px;">
+            <div>
+              <p class="section-kicker">Mevzuat &amp; Bilgi Merkezi · SEO / AEO Yayınlar</p>
+              <h2 class="section-title" id="blog-baslik">
+                Güncel Rehberler, Standart Analizleri ve Saha Notları
+              </h2>
+            </div>
+            <p class="section-lead">
+              AB SKDM (CBAM), ISO 14064-1, Yeşil OSB ve endüstriyel su yönetimi hakkında doğrudan uygulanabilir teknik rehberler.
+            </p>
+          </div>
+
+          <div class="blog-controls">
+            <div class="segmented" id="blog-categories" role="tablist" aria-label="Blog kategorileri"></div>
+            <div style="min-width: 240px; flex: 0 1 300px;">
+              <label for="blog-search" class="sr-only">Blog yazılarında ara</label>
+              <input type="search" id="blog-search" class="input" placeholder="Konu, standart veya anahtar kelime ara..." />
+            </div>
+          </div>
+
+          <div id="blog-container"></div>
+        </div>
+      </section>
+
+      <!-- 6. AEO FAQ ACCORDION -->
+      <section class="section" id="sss" aria-labelledby="sss-baslik">
+        <div class="container">
+          <div class="faq-layout">
+            <div>
+              <p class="section-kicker">Sık Sorulan Sorular · AEO Bilgi Tabanı</p>
+              <h2 class="section-title" id="sss-baslik">
+                Karbon, SKDM ve Çevre Mevzuatında Net Yanıtlar
+              </h2>
+              <p class="section-lead" style="margin-top: 16px;">
+                İşletmelerin en sık karşılaştığı mevzuat ve standart sorularını doğrudan, teknik ve güncel yanıtlarla derledik.
+              </p>
+              <div style="margin-top: 24px;">
+                <a href="#iletisim" class="btn btn-outline">Tesisinize Özel Soru Sorun</a>
+              </div>
+            </div>
+
+            <div class="faq-list" id="faq-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. CONTACT & BACKEND-FREE QUOTE FORM -->
+      <section class="section section-white" id="iletisim" aria-labelledby="iletisim-baslik">
+        <div class="container">
+          <div class="contact-layout">
+            <!-- Left: Authentic Contact Info -->
+            <div>
+              <p class="section-kicker">İletişim &amp; Teklif Talebi</p>
+              <h2 class="section-title" id="iletisim-baslik">
+                Tesisiniz İçin Ücretsiz Ön Analiz ve Teklif Alın
+              </h2>
+              <p class="section-lead" style="margin-top: 16px;">
+                Projenizin kapsamını paylaşın; mühendislik ekibimiz 24 iş saati içinde standart, takvim ve maliyet yol haritanızı hazırlayıp size dönüş yapsın.
+              </p>
+
+              <div class="contact-info-list">
+                <div class="contact-info-item">
+                  <span class="contact-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  </span>
+                  <div>
+                    <div style="font-size: 12px; color: var(--ink-muted);">Telefon &amp; WhatsApp Hattı</div>
+                    <a href="tel:+905323935387" id="contact-phone-link" style="font-size: 16px; font-weight: 700; color: var(--ink);">+90 532 393 53 87</a>
+                  </div>
+                </div>
+
+                <div class="contact-info-item">
+                  <span class="contact-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  </span>
+                  <div>
+                    <div style="font-size: 12px; color: var(--ink-muted);">Kurumsal E-posta</div>
+                    <a href="mailto:info@limco.com.tr" id="contact-email-link" style="font-size: 16px; font-weight: 700; color: var(--ink);">info@limco.com.tr</a>
+                  </div>
+                </div>
+
+                <div class="contact-info-item">
+                  <span class="contact-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                  </span>
+                  <div>
+                    <div style="font-size: 12px; color: var(--ink-muted);">Merkez Ofis &amp; Hizmet Alanı</div>
+                    <div id="contact-address-text" style="font-size: 15px; font-weight: 600; color: var(--ink);">Diclekent Bulvarı, Kayapınar, Diyarbakır, Türkiye</div>
+                    <div id="contact-area-text" style="font-size: 13px; color: var(--ink-muted); margin-top: 2px;">Diyarbakır, Güneydoğu Anadolu ve Türkiye Geneli (AB İhracat Sektörleri)</div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px;">
+                <a
+                  href="https://wa.me/905323935387?text=Merhaba%20LIMCO%20M%C3%BChendislik%2C%20dan%C4%B1%C5%9Fmanl%C4%B1k%20hizmetleriniz%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
+                  id="direct-whatsapp-btn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn-whatsapp btn-sm"
+                >
+                  WhatsApp ile Hızlı Yazın
+                </a>
+                <a href="mailto:info@limco.com.tr?subject=LIMCO%20Teklif%20Talebi" id="direct-mailto-btn" class="btn btn-outline btn-sm">
+                  Doğrudan E-posta Gönder
+                </a>
+              </div>
+            </div>
+
+            <!-- Right: Quote Form -->
+            <div class="contact-box">
+              <form id="contact-form" novalidate style="display: flex; flex-direction: column; gap: 16px;">
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="cf-name">Adınız Soyadınız *</label>
+                    <input type="text" id="cf-name" class="input" placeholder="Örn. Ahmet Yılmaz" required />
+                  </div>
+                  <div class="field">
+                    <label for="cf-company">Firma / Kurum Adı *</label>
+                    <input type="text" id="cf-company" class="input" placeholder="Örn. Anadolu Metal A.Ş." required />
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="field">
+                    <label for="cf-email">Kurumsal E-posta *</label>
+                    <input type="email" id="cf-email" class="input" placeholder="ad.soyad@firma.com.tr" required />
+                  </div>
+                  <div class="field">
+                    <label for="cf-phone">Telefon Numarası</label>
+                    <input type="tel" id="cf-phone" class="input" placeholder="+90 5xx xxx xx xx" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="cf-service">İlgilendiğiniz Hizmet</label>
+                  <select id="cf-service" class="select">
+                    <option value="Karbon Ayak İzi Analizi">Karbon Ayak İzi Analizi (ISO 14064-1)</option>
+                    <option value="SKDM / CBAM Beyanı">SKDM / CBAM Beyanı</option>
+                    <option value="Su Ayak İzi Analizi">Su Ayak İzi Analizi (ISO 14046)</option>
+                    <option value="Yeşil Dönüşüm Yönetimi">Yeşil Dönüşüm Yönetimi (TSRS / ESG)</option>
+                    <option value="Yeşil OSB Danışmanlığı">Yeşil OSB Danışmanlığı</option>
+                    <option value="Çevresel Uyum Danışmanlığı">Çevresel Uyum Danışmanlığı</option>
+                    <option value="Genel Danışmanlık">Diğer / Genel Ön Görüşme</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="cf-message">Tesisiniz ve Talebiniz Hakkında Kısa Bilgi *</label>
+                  <textarea
+                    id="cf-message"
+                    class="textarea"
+                    rows="4"
+                    placeholder="Faaliyet sektörü, tesis sayısı, AB ihracat durumu veya hedeflediğiniz standart hakkında bilgi verebilirsiniz..."
+                    required
+                  ></textarea>
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+                  <button type="submit" class="btn btn-primary" id="cf-submit-btn">Teklif Talebini Gönder</button>
+                  <span style="font-size: 12px; color: var(--ink-muted);" id="cf-delivery-hint">
+                    Form gönderimi doğrudan e-posta / WhatsApp veya kayıtlı form servisi ile iletilir.
+                  </span>
+                </div>
+
+                <div id="cf-feedback"></div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+              <span class="brand-logo-box">
+                <img src="./assets/images/limco-logo-mark.jpg" alt="LIMCO" width="40" height="40" />
+              </span>
+              <div>
+                <div class="font-display" style="font-size: 18px; font-weight: 800; color: #fff;" id="footer-brand">LIMCO Mühendislik</div>
+                <div style="font-size: 12px; color: var(--gold-light);" id="footer-slogan">Be responsible. Save the World.</div>
+              </div>
+            </div>
+            <p style="font-size: 13.5px; color: rgba(255,255,255,0.68); max-width: 400px; line-height: 1.65;">
+              Sanayi, madencilik, enerji ve tarım işletmeleri için ISO 14064-1 karbon ayak izi, AB SKDM (CBAM), ISO 14046 su ayak izi, TSRS/ESG ve Yeşil OSB mühendislik danışmanlığı.
+            </p>
+          </div>
+
+          <div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.05em; margin-bottom: 14px;">SAYFALAR</div>
+            <a href="#hizmetler" class="footer-link">Hizmetlerimiz</a>
+            <a href="#hesaplayici" class="footer-link">Karbon &amp; Su Hesaplayıcı</a>
+            <a href="./hakkimizda.html" class="footer-link">Hakkımızda</a>
+            <a href="#blog" class="footer-link">Mevzuat &amp; Blog</a>
+            <a href="#sss" class="footer-link">Sık Sorulan Sorular</a>
+            <a href="#iletisim" class="footer-link">İletişim &amp; Teklif Al</a>
+          </div>
+
+          <div>
+            <div style="font-size: 12px; font-weight: 700; color: var(--gold-light); letter-spacing: 0.05em; margin-bottom: 14px;">İLETİŞİM</div>
+            <a href="tel:+905323935387" class="footer-link" id="footer-phone">+90 532 393 53 87</a>
+            <a href="mailto:info@limco.com.tr" class="footer-link" id="footer-email">info@limco.com.tr</a>
+            <p style="font-size: 13.5px; color: rgba(255,255,255,0.68); margin-top: 8px;" id="footer-address">
+              Diclekent Bulvarı, Kayapınar, Diyarbakır, Türkiye
+            </p>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© <span id="footer-year">2026</span> LIMCO Mühendislik. Tüm hakları saklıdır.</span>
+          <div style="display: flex; align-items: center; gap: 18px;">
+            <a href="./hizmetler/" class="quiet-admin-link">Hizmetler Kısa Bağlantı</a>
+            <a href="./panel.html" class="quiet-admin-link">Yetkili Girişi</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Desktop Right-Edge Chapter Progress Rail -->
+    <aside class="chapter-rail" id="chapter-rail" aria-label="Sayfa Bölümleri">
+      <button type="button" class="chapter-btn active" data-chapter="giris">
+        <span class="chapter-label">Giriş</span><span class="chapter-line"></span>
+      </button>
+      <button type="button" class="chapter-btn" data-chapter="hizmetler">
+        <span class="chapter-label">Hizmetler</span><span class="chapter-line"></span>
+      </button>
+      <button type="button" class="chapter-btn" data-chapter="hesaplayici">
+        <span class="chapter-label">Hesaplayıcı</span><span class="chapter-line"></span>
+      </button>
+      <button type="button" class="chapter-btn" data-chapter="kurumsal">
+        <span class="chapter-label">Kurumsal</span><span class="chapter-line"></span>
+      </button>
+      <button type="button" class="chapter-btn" data-chapter="blog">
+        <span class="chapter-label">Blog</span><span class="chapter-line"></span>
+      </button>
+      <button type="button" class="chapter-btn" data-chapter="sss">
+        <span class="chapter-label">SSS</span><span class="chapter-line"></span>
+      </button>
+      <button type="button" class="chapter-btn" data-chapter="iletisim">
+        <span class="chapter-label">İletişim</span><span class="chapter-line"></span>
+      </button>
+    </aside>
+
+    <!-- Creative Floating Site Compass Trigger -->
+    <button type="button" class="floating-compass" id="compass-trigger" aria-label="Site Pusulasını Aç (Ctrl+K veya Cmd+K)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      <span>Site Pusulası</span>
+      <kbd>⌘K</kbd>
+    </button>
+
+    <!-- Service Detail Modal -->
+    <div class="modal-backdrop" id="service-modal" role="dialog" aria-modal="true" aria-labelledby="srv-modal-title">
+      <div class="modal-card">
+        <div class="modal-head-green">
+          <div>
+            <div style="font-size: 12px; color: var(--gold-light); font-weight: 600;" id="srv-modal-std"></div>
+            <h3 style="font-size: 24px; font-weight: 700; margin-top: 6px; color: #fff;" id="srv-modal-title"></h3>
+          </div>
+          <button type="button" class="icon-btn-dark" data-close-modal="service-modal" aria-label="Kapat">✕</button>
+        </div>
+        <div class="modal-body" id="srv-modal-body"></div>
+        <div class="modal-foot">
+          <span style="font-size: 12.5px; color: var(--ink-muted);" id="srv-modal-sectors"></span>
+          <button type="button" class="btn btn-primary" id="srv-modal-quote-btn">Bu Hizmet İçin Teklif İste</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blog Reader Modal -->
+    <div class="modal-backdrop" id="blog-modal" role="dialog" aria-modal="true" aria-labelledby="blog-modal-title">
+      <div class="modal-card" style="max-width: 820px;">
+        <div class="modal-head-light">
+          <span style="font-size: 12.5px; font-weight: 700; color: var(--limco-800);" id="blog-modal-meta"></span>
+          <button type="button" class="btn btn-outline btn-sm" data-close-modal="blog-modal">Kapat ✕</button>
+        </div>
+        <div class="modal-body" id="blog-modal-body"></div>
+        <div class="modal-foot">
+          <span style="font-size: 12.5px; color: var(--ink-muted);">Bu konuda tesisinize özel teknik değerlendirme ister misiniz?</span>
+          <button type="button" class="btn btn-primary btn-sm" id="blog-modal-quote-btn">Uzmanımıza Danışın</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Creative Site Compass Overlay Modal -->
+    <div class="modal-backdrop" id="compass-modal" role="dialog" aria-modal="true" aria-label="LIMCO Site Pusulası">
+      <div class="modal-card" style="max-width: 680px;">
+        <div class="modal-head-light">
+          <div style="display: flex; align-items: center; gap: 10px; flex: 1;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#084C22" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              type="search"
+              id="compass-search"
+              placeholder="Hizmet, standart (ISO 14064, SKDM, Yeşil OSB) veya blog yazısı ara..."
+              style="border: none; background: transparent; width: 100%; font-size: 14.5px; color: var(--ink); outline: none;"
+            />
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" data-close-modal="compass-modal">ESC</button>
+        </div>
+        <div class="modal-body" id="compass-results" style="padding: 18px 24px;"></div>
+      </div>
+    </div>
+
+    <script src="./assets/js/store.js" defer></script>
+    <script src="./assets/js/site.js" defer></script>
   </body>
 </html>
