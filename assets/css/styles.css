@@ -252,11 +252,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hero-slide-bg.active img { transform: scale(1.04); }
 .hero-scrim-1 {
   position: absolute; inset: 0;
-  background: linear-gradient(90deg, rgba(4, 26, 13, 0.92) 0%, rgba(4, 26, 13, 0.68) 54%, rgba(4, 26, 13, 0.25) 100%);
+  z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, rgba(4, 24, 11, 0.94) 0%, rgba(4, 24, 11, 0.78) 54%, rgba(4, 24, 11, 0.42) 100%);
 }
 .hero-scrim-2 {
   position: absolute; inset: 0;
-  background: linear-gradient(0deg, rgba(4, 26, 13, 0.86) 0%, transparent 55%, rgba(4, 26, 13, 0.28) 100%);
+  z-index: 3; pointer-events: none;
+  background: linear-gradient(180deg, rgba(4, 24, 11, 0.56) 0%, rgba(4, 24, 11, 0.24) 45%, rgba(4, 24, 11, 0.92) 100%);
 }
 .hero-content-wrap {
   position: relative; z-index: 5; width: 100%;
@@ -265,8 +267,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (min-width: 1024px) { .hero-content-wrap { padding: 84px 0 56px; } }
 .hero-copy { max-width: 760px; }
 .hero-kicker {
-  font-size: 13px; font-weight: 600; letter-spacing: 0.03em;
-  color: var(--gold-light); margin-bottom: 14px;
+  font-size: 13.5px; font-weight: 700; letter-spacing: 0.04em;
+  color: #F3D58D; margin-bottom: 14px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
 }
 .hero-title {
   color: #fff;
@@ -275,21 +278,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   letter-spacing: -0.025em;
   line-height: 1.09;
   margin-bottom: 18px;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.48);
 }
 .hero-subtitle {
-  color: rgba(255, 255, 255, 0.86);
+  color: rgba(255, 255, 255, 0.94);
   font-size: clamp(1rem, 1.3vw, 1.125rem);
   line-height: 1.65;
   max-width: 640px;
   margin-bottom: 30px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
-.hero-std-ref { font-size: 13px; color: rgba(255, 255, 255, 0.72); font-weight: 500; }
+.hero-std-ref {
+  font-size: 13.5px; color: rgba(255, 255, 255, 0.9); font-weight: 600;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.5);
+}
 
 .hero-controls {
   margin-top: 48px;
   padding-top: 22px;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -307,30 +315,31 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hero-tab-btn {
   background: transparent; border: none; padding: 0; text-align: left; cursor: pointer;
 }
-.hero-tab-bar { height: 2px; background: rgba(255, 255, 255, 0.2); margin-bottom: 8px; overflow: hidden; }
+.hero-tab-bar { height: 2px; background: rgba(255, 255, 255, 0.28); margin-bottom: 8px; overflow: hidden; }
 .hero-tab-bar-fill {
-  height: 100%; background: var(--gold-light);
+  height: 100%; background: #F3D58D;
   transform: scaleX(0); transform-origin: left; transition: transform 300ms ease;
 }
 .hero-tab-btn.active .hero-tab-bar-fill { transform: scaleX(1); }
 .hero-tab-label {
   display: flex; align-items: baseline; gap: 8px;
-  font-size: 13px; color: rgba(255, 255, 255, 0.62);
+  font-size: 13px; color: rgba(255, 255, 255, 0.78);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
 }
 .hero-tab-btn.active .hero-tab-label { color: #fff; font-weight: 600; }
-.hero-tab-num { font-family: var(--font-mono); font-size: 11px; color: var(--gold-light); }
+.hero-tab-num { font-family: var(--font-mono); font-size: 11px; color: #F3D58D; }
 .hero-tab-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .hero-arrows { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.hero-counter { font-family: var(--font-mono); font-size: 12px; color: rgba(255, 255, 255, 0.72); margin-right: 6px; }
+.hero-counter { font-family: var(--font-mono); font-size: 12px; color: rgba(255, 255, 255, 0.88); margin-right: 6px; }
 .icon-btn-dark {
   width: 40px; height: 40px; border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: transparent; color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(4, 24, 11, 0.45); color: #fff;
   display: inline-flex; align-items: center; justify-content: center;
   cursor: pointer; transition: background-color 150ms ease;
 }
-.icon-btn-dark:hover { background: rgba(255, 255, 255, 0.12); }
+.icon-btn-dark:hover { background: rgba(255, 255, 255, 0.16); }
 
 /* Proof Strip */
 .proof-strip { background: #fff; border-bottom: 1px solid var(--border); }
