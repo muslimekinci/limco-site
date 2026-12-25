@@ -1,0 +1,6 @@
+{
+  "name": "LIMCO Mühendislik | Sürdürülebilirlik & Çevre Danışmanlığı",
+  "description": "ISO 14064-1 karbon ayak izi, ISO 14046 su ayak izi, AB SKDM (CBAM) beyanı, Yeşil OSB ve çevresel uyum danışmanlığı kurumsal web sitesi ve SEO/GEO/AEO uyumlu yönetim paneli.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
