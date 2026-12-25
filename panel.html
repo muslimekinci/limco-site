@@ -33,38 +33,8 @@
           </div>
         </div>
 
-        <!-- FIRST-RUN ADMIN SETUP VIEW (Only when no admin credential exists yet) -->
-        <div id="panel-setup-view" style="display: none;">
-          <p style="font-size: 13px; color: var(--ink-secondary); line-height: 1.6; margin-bottom: 16px;">
-            Bu cihazda henüz yönetici hesabı tanımlanmamış. Güvenliğiniz için varsayılan parola kullanılmaz; lütfen yalnızca sizin bileceğiniz güçlü bir yönetici parolası oluşturun.
-          </p>
-          <form id="panel-setup-form" autocomplete="off" style="display: flex; flex-direction: column; gap: 13px;">
-            <div class="field">
-              <label for="setup-email">Yönetici E-posta Adresiniz *</label>
-              <input type="email" id="setup-email" class="input" placeholder="ornek@limco.com.tr" required autocomplete="off" />
-            </div>
-            <div class="field">
-              <label for="setup-password">Güçlü Parola Belirleyin *</label>
-              <input type="password" id="setup-password" class="input" placeholder="En az 10 karakter" required autocomplete="new-password" />
-              <div class="pw-checklist" id="setup-pw-checklist">
-                <span id="pw-len">• En az 10 karakter</span>
-                <span id="pw-upper">• En az 1 büyük harf</span>
-                <span id="pw-lower">• En az 1 küçük harf</span>
-                <span id="pw-num">• En az 1 rakam</span>
-                <span id="pw-sym">• En az 1 özel karakter</span>
-              </div>
-            </div>
-            <div class="field">
-              <label for="setup-password-confirm">Parola Tekrar *</label>
-              <input type="password" id="setup-password-confirm" class="input" placeholder="Parolanızı tekrar girin" required autocomplete="new-password" />
-            </div>
-            <div id="setup-error"></div>
-            <button type="submit" class="btn btn-primary" style="width: 100%;">Yönetici Hesabını Oluştur</button>
-          </form>
-        </div>
-
-        <!-- STANDARD LOGIN VIEW (No auto-fill, brute-force protected) -->
-        <div id="panel-login-view" style="display: none;">
+        <!-- HARDENED LOGIN VIEW (No setup form, no auto-fill, brute-force protected) -->
+        <div id="panel-login-view">
           <form id="panel-login-form" autocomplete="off" style="display: flex; flex-direction: column; gap: 14px;">
             <div class="field">
               <label for="login-email">Yönetici E-posta</label>

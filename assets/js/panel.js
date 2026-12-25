@@ -14,11 +14,19 @@
   if (!Store) return;
 
   const esc = Store.escapeHtml;
-  const CRED_STORAGE_KEY = 'limco_panel_cred_v2';
+  const CRED_STORAGE_KEY = 'limco_panel_cred_v3';
   const LOCK_STORAGE_KEY = 'limco_panel_lock_v2';
   const PBKDF2_ITERATIONS = 210000;
   const IDLE_TIMEOUT_MS = 20 * 60 * 1000;
   const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+
+  // Pre-hashed PBKDF2-SHA256 (210,000 iterations + 16-byte random salt) — plaintext password is never stored
+  const PRIMARY_ADMIN_CRED = Object.freeze({
+    email: 'info@limco.com.tr',
+    saltHex: '88e67af6c8584050e8cf1030d70b9547',
+    hashHex: 'ed95df39c47c8e07822f3f0442ae114138a46c3f8f0999090ec515aad52d35ba',
+    iterations: PBKDF2_ITERATIONS,
+  });
 
   // Authentication lives strictly in JS memory — never written to sessionStorage/localStorage
   let isAuthenticated = false;
@@ -110,13 +118,14 @@
   function loadStoredCredential() {
     try {
       const raw = localStorage.getItem(CRED_STORAGE_KEY);
-      if (!raw) return null;
-      const parsed = Store.stripDangerousKeys(JSON.parse(raw));
-      if (!parsed || !parsed.email || !parsed.saltHex || !parsed.hashHex) return null;
-      return parsed;
+      if (raw) {
+        const parsed = Store.stripDangerousKeys(JSON.parse(raw));
+        if (parsed && parsed.email && parsed.saltHex && parsed.hashHex) return parsed;
+      }
     } catch {
-      return null;
+      // Fallback to built-in PBKDF2 hash
     }
+    return PRIMARY_ADMIN_CRED;
   }
 
   async function saveNewCredential(email, password) {
@@ -1290,25 +1299,14 @@
     document.getElementById('panel-app-view').style.display = 'none';
     document.getElementById('panel-auth-gate').style.display = 'flex';
 
-    const hasCred = Boolean(loadStoredCredential());
-    const setupView = document.getElementById('panel-setup-view');
-    const loginView = document.getElementById('panel-login-view');
     const subtitle = document.getElementById('auth-subtitle');
     const loginErr = document.getElementById('login-error');
 
-    if (hasCred) {
-      setupView.style.display = 'none';
-      loginView.style.display = 'block';
-      subtitle.textContent = 'Yetkili Girişi';
-      if (noticeMsg && loginErr) {
-        loginErr.innerHTML = `<div class="notice-error">${esc(noticeMsg)}</div>`;
-      }
-      updateLockoutUI();
-    } else {
-      setupView.style.display = 'block';
-      loginView.style.display = 'none';
-      subtitle.textContent = 'İlk Kurulum — Yönetici Hesabı';
+    if (subtitle) subtitle.textContent = 'Yetkili Girişi';
+    if (noticeMsg && loginErr) {
+      loginErr.innerHTML = `<div class="notice-error">${esc(noticeMsg)}</div>`;
     }
+    updateLockoutUI();
   }
 
   function handleResponsiveSidebar() {
@@ -1332,54 +1330,6 @@
     state = await Store.loadState();
     handleResponsiveSidebar();
     bindIdleListeners();
-
-    // Live password policy indicator on First-Run Setup
-    const setupPwInput = document.getElementById('setup-password');
-    if (setupPwInput) {
-      setupPwInput.addEventListener('input', () => {
-        const res = evaluatePasswordPolicy(setupPwInput.value);
-        document.getElementById('pw-len')?.classList.toggle('pw-ok', res.len);
-        document.getElementById('pw-upper')?.classList.toggle('pw-ok', res.upper);
-        document.getElementById('pw-lower')?.classList.toggle('pw-ok', res.lower);
-        document.getElementById('pw-num')?.classList.toggle('pw-ok', res.num);
-        document.getElementById('pw-sym')?.classList.toggle('pw-ok', res.sym);
-      });
-    }
-
-    // First-Run Admin Account Creation
-    document.getElementById('panel-setup-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = document.getElementById('setup-email').value.trim().toLowerCase();
-      const pw = document.getElementById('setup-password').value;
-      const pw2 = document.getElementById('setup-password-confirm').value;
-      const errBox = document.getElementById('setup-error');
-
-      if (!email || !email.includes('@')) {
-        errBox.innerHTML = '<div class="notice-error">Geçerli bir yönetici e-posta adresi girin.</div>';
-        return;
-      }
-      if (!evaluatePasswordPolicy(pw).valid) {
-        errBox.innerHTML =
-          '<div class="notice-error">Parola tüm güvenlik kriterlerini karşılamalıdır (en az 10 karakter, büyük/küçük harf, rakam ve özel karakter).</div>';
-        return;
-      }
-      if (pw !== pw2) {
-        errBox.innerHTML = '<div class="notice-error">Girilen parolalar eşleşmiyor.</div>';
-        return;
-      }
-
-      try {
-        await saveNewCredential(email, pw);
-        clearLockState();
-        errBox.innerHTML = '';
-        document.getElementById('panel-setup-form').reset();
-        isAuthenticated = true;
-        showAppView();
-        showToast('Yönetici hesabınız PBKDF2-SHA256 ile güvenle oluşturuldu.');
-      } catch (err) {
-        errBox.innerHTML = `<div class="notice-error">${esc(err.message || 'Şifreleme hatası.')}</div>`;
-      }
-    });
 
     // Hardened Login Verification with Lockout & Minimum Delay
     document.getElementById('panel-login-form')?.addEventListener('submit', async (e) => {
