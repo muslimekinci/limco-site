@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Compass, LayoutDashboard, Search, X } from 'lucide-react';
+import { ArrowRight, Compass, Search, X } from 'lucide-react';
 import { useCms } from '../../context/CmsContext';
 
 interface CreativeNavigatorProps {
@@ -7,7 +7,6 @@ interface CreativeNavigatorProps {
   explorerOpen: boolean;
   onSetExplorerOpen: (open: boolean) => void;
   onNavigate: (sectionId: string) => void;
-  onOpenAdmin: () => void;
 }
 
 const CHAPTERS = [
@@ -25,7 +24,6 @@ export function CreativeNavigator({
   explorerOpen,
   onSetExplorerOpen,
   onNavigate,
-  onOpenAdmin,
 }: CreativeNavigatorProps) {
   const { state } = useCms();
   const [query, setQuery] = useState('');
@@ -105,17 +103,8 @@ export function CreativeNavigator({
         })}
       </aside>
 
-      {/* Compact Floating Compass Trigger (Well within mobile sticky budget) */}
-      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onOpenAdmin}
-          className="hidden sm:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/95 backdrop-blur-md text-[#111C15] border border-[#111C15]/15 shadow-lg hover:border-[#084C22] hover:text-[#084C22] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
-        >
-          <LayoutDashboard className="w-3.5 h-3.5 text-[#084C22]" />
-          <span>Yönetim Paneli</span>
-        </button>
-
+      {/* Compact Floating Site Compass Trigger */}
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30">
         <button
           type="button"
           onClick={() => onSetExplorerOpen(true)}
@@ -194,23 +183,6 @@ export function CreativeNavigator({
                     <ArrowRight className="w-3.5 h-3.5 opacity-70" />
                   </button>
                 ))}
-
-                <div className="pt-4 mt-4 border-t border-[#111C15]/10">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onSetExplorerOpen(false);
-                      onOpenAdmin();
-                    }}
-                    className="w-full flex items-center justify-between px-3.5 py-3 rounded-lg bg-[#F2F7F3] border border-[#084C22]/20 text-sm font-semibold text-[#084C22] hover:bg-[#E5EFE8] transition-colors cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <LayoutDashboard className="w-4 h-4" />
-                      <span>Yönetim Paneli (CMS)</span>
-                    </span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
               </div>
 
               {/* Right Column: Live Filtered Services & Blog Directory */}

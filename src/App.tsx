@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { AdminLogin } from './components/admin/AdminLogin';
 import { AdminPanel } from './components/admin/AdminPanel';
 import { BlogSection } from './components/site/BlogSection';
 import { CorporateSection } from './components/site/CorporateSection';
@@ -16,12 +17,38 @@ import { ServicesSection } from './components/site/ServicesSection';
 import { CmsProvider } from './context/CmsContext';
 
 const SECTION_IDS = ['giris', 'hizmetler', 'hesaplayici', 'kurumsal', 'blog', 'sss', 'iletisim'];
+const AUTH_SESSION_KEY = 'limco_admin_session_email';
+
+function isAdminHash(hash: string): boolean {
+  const clean = hash.replace(/^#\/?/, '').toLowerCase();
+  return clean === 'yonetim' || clean === 'admin';
+}
 
 function LimcoAppShell() {
-  const [view, setView] = useState<'site' | 'admin'>('site');
+  const [view, setView] = useState<'site' | 'admin'>(() =>
+    isAdminHash(window.location.hash) ? 'admin' : 'site'
+  );
+  const [adminEmail, setAdminEmail] = useState<string | null>(() => {
+    try {
+      return window.sessionStorage.getItem(AUTH_SESSION_KEY);
+    } catch {
+      return null;
+    }
+  });
   const [activeSection, setActiveSection] = useState<string>('giris');
   const [explorerOpen, setExplorerOpen] = useState(false);
   const [preselectedService, setPreselectedService] = useState('');
+
+  useEffect(() => {
+    const onHashChange = () => {
+      if (isAdminHash(window.location.hash)) {
+        setView('admin');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   useEffect(() => {
     if (view !== 'site') return;
@@ -59,13 +86,54 @@ function LimcoAppShell() {
     navigateToSection('iletisim');
   };
 
+  const openAdminGate = () => {
+    setView('admin');
+    try {
+      window.history.replaceState(null, '', '#/yonetim');
+    } catch {
+      // Ignore history API restrictions
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const returnToSite = () => {
+    setView('site');
+    try {
+      window.history.replaceState(null, '', window.location.pathname);
+    } catch {
+      // Ignore
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleLoginSuccess = (email: string) => {
+    setAdminEmail(email);
+    try {
+      window.sessionStorage.setItem(AUTH_SESSION_KEY, email);
+    } catch {
+      // Ignore
+    }
+  };
+
+  const handleLogout = () => {
+    setAdminEmail(null);
+    try {
+      window.sessionStorage.removeItem(AUTH_SESSION_KEY);
+    } catch {
+      // Ignore
+    }
+    returnToSite();
+  };
+
   if (view === 'admin') {
+    if (!adminEmail) {
+      return <AdminLogin onSuccess={handleLoginSuccess} onBackToSite={returnToSite} />;
+    }
     return (
       <AdminPanel
-        onBackToSite={() => {
-          setView('site');
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }}
+        adminEmail={adminEmail}
+        onBackToSite={returnToSite}
+        onLogout={handleLogout}
       />
     );
   }
@@ -83,10 +151,6 @@ function LimcoAppShell() {
         activeSection={activeSection}
         onNavigate={navigateToSection}
         onOpenExplorer={() => setExplorerOpen(true)}
-        onOpenAdmin={() => {
-          setView('admin');
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }}
       />
 
       <main id="ana-icerik">
@@ -103,10 +167,7 @@ function LimcoAppShell() {
         <FaqAndContactSection
           preselectedService={preselectedService}
           onNavigate={navigateToSection}
-          onOpenAdmin={() => {
-            setView('admin');
-            window.scrollTo({ top: 0, behavior: 'auto' });
-          }}
+          onOpenAdminLogin={openAdminGate}
         />
       </main>
 
@@ -115,10 +176,6 @@ function LimcoAppShell() {
         explorerOpen={explorerOpen}
         onSetExplorerOpen={setExplorerOpen}
         onNavigate={navigateToSection}
-        onOpenAdmin={() => {
-          setView('admin');
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }}
       />
     </div>
   );

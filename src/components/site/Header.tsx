@@ -7,7 +7,6 @@ interface HeaderProps {
   activeSection: string;
   onNavigate: (sectionId: string) => void;
   onOpenExplorer: () => void;
-  onOpenAdmin: () => void;
 }
 
 const NAV_ITEMS = [
@@ -22,7 +21,6 @@ export function Header({
   activeSection,
   onNavigate,
   onOpenExplorer,
-  onOpenAdmin,
 }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -170,28 +168,16 @@ export function Header({
             >
               Teklif Al
             </button>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenExplorer();
-                }}
-                className="py-2.5 px-3 rounded-lg border border-[#111C15]/15 text-xs font-semibold text-[#111C15]"
-              >
-                Hızlı Gezgin
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenAdmin();
-                }}
-                className="py-2.5 px-3 rounded-lg border border-[#084C22]/25 bg-[#F2F7F3] text-xs font-semibold text-[#084C22]"
-              >
-                Yönetim Paneli
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenExplorer();
+              }}
+              className="w-full py-2.5 px-3 rounded-lg border border-[#111C15]/15 text-xs font-semibold text-[#111C15]"
+            >
+              Site Pusulası &amp; Hızlı Arama
+            </button>
           </div>
         </div>
       )}
