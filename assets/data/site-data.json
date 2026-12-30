@@ -18,7 +18,11 @@
     "aeoEntityStatement": "LIMCO Mühendislik; Diyarbakır merkezli olarak Türkiye genelindeki sanayi, madencilik, enerji ve tarım işletmelerine ISO 14064-1:2019 karbon ayak izi, ISO 14046:2016 su ayak izi, AB SKDM (CBAM) beyanı, TSRS/ESG raporlaması, Yeşil OSB ve çevresel uyum danışmanlığı sunan mühendislik platformudur.",
     "formProvider": "direct",
     "formEndpoint": "",
-    "web3FormsKey": ""
+    "web3FormsKey": "",
+    "social": {
+      "linkedin": "https://tr.linkedin.com/company/limcomuhendislik",
+      "instagram": "https://www.instagram.com/limcomuhendislik"
+    }
   },
   "slides": [
     {

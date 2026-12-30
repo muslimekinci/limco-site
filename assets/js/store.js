@@ -126,6 +126,11 @@
     if (mergedSettings.formEndpoint && !isSafeFormspreeEndpoint(mergedSettings.formEndpoint)) {
       mergedSettings.formEndpoint = '';
     }
+    const rawSocial = Object.assign({}, (base.settings && base.settings.social) || {}, (safeRaw.settings && safeRaw.settings.social) || {});
+    mergedSettings.social = {
+      linkedin: rawSocial.linkedin ? sanitizeUrl(rawSocial.linkedin, { fallback: '' }) : '',
+      instagram: rawSocial.instagram ? sanitizeUrl(rawSocial.instagram, { fallback: '' }) : '',
+    };
 
     const slides = (Array.isArray(safeRaw.slides) && safeRaw.slides.length ? safeRaw.slides : base.slides).map((sl) =>
       Object.assign({}, sl, {
@@ -191,6 +196,9 @@
   function buildJsonLd(state) {
     const s = state.settings;
     const baseUrl = sanitizeUrl(s.website || 'https://www.limco.com.tr', { fallback: 'https://www.limco.com.tr' }).replace(/\/+$/, '');
+    const sameAs = Object.values(s.social || {})
+      .map((u) => sanitizeUrl(u, { fallback: '' }))
+      .filter((u) => u && u.startsWith('https://'));
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -200,6 +208,7 @@
           name: s.brandName,
           slogan: s.slogan,
           url: baseUrl,
+          sameAs,
           telephone: s.phone,
           email: s.email,
           description: s.aeoEntityStatement,

@@ -1118,6 +1118,17 @@
         </div>
 
         <div class="admin-card">
+          <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 8px;">Sosyal Medya Hesapları (İletişim Bölümü &amp; Schema.org)</h2>
+          <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 14px;">
+            Yalnızca HTTPS sosyal medya bağlantıları kabul edilir. Kullanmadığınız bir platformu boş bırakırsanız sitede gizlenir.
+          </p>
+          <div class="form-grid-2">
+            <div class="field"><label>LinkedIn URL</label><input id="st-soc-linkedin" class="input" value="${esc(s.social?.linkedin || '')}" placeholder="https://tr.linkedin.com/company/..." /></div>
+            <div class="field"><label>Instagram URL</label><input id="st-soc-instagram" class="input" value="${esc(s.social?.instagram || '')}" placeholder="https://www.instagram.com/..." /></div>
+          </div>
+        </div>
+
+        <div class="admin-card">
           <h2 style="font-size: 16px; font-weight: 700; margin-bottom: 8px;">Backend’siz Form İletim Ayarı (GitHub Pages)</h2>
           <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 14px;">
             Güvenlik gereği yalnızca resmi <code>https://formspree.io/...</code> veya <code>Web3Forms</code> uç noktaları kabul edilir.
@@ -1213,6 +1224,10 @@
         globalSeoTitle: root.querySelector('#st-seo-title').value.trim(),
         globalSeoDescription: root.querySelector('#st-seo-desc').value.trim(),
         aeoEntityStatement: root.querySelector('#st-aeo').value.trim(),
+        social: {
+          linkedin: Store.sanitizeUrl(root.querySelector('#st-soc-linkedin').value.trim(), { fallback: '' }),
+          instagram: Store.sanitizeUrl(root.querySelector('#st-soc-instagram').value.trim(), { fallback: '' }),
+        },
       };
       persist('Ayarlar güvenle kaydedildi.');
       renderTab();

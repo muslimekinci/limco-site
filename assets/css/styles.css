@@ -557,6 +557,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .contact-info-list { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 18px; }
 .contact-info-item { display: flex; align-items: flex-start; gap: 14px; }
 .contact-icon { color: var(--limco-800); font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+.social-block { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.social-block-label { font-size: 12px; font-weight: 700; color: var(--ink-muted); letter-spacing: 0.03em; margin-bottom: 12px; }
+.social-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.social-link-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 14px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: var(--canvas);
+  color: var(--ink); font-size: 13px; font-weight: 600;
+  white-space: nowrap; transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+.social-link-btn:hover { border-color: var(--limco-800); background: var(--limco-50); color: var(--limco-800); }
+.social-link-btn svg { flex-shrink: 0; }
 
 /* Footer */
 .site-footer { background: var(--limco-950); color: #fff; border-top: 1px solid rgba(255, 255, 255, 0.1); }
