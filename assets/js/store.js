@@ -139,7 +139,16 @@
       })
     );
 
-    const posts = (Array.isArray(safeRaw.posts) ? safeRaw.posts : base.posts).map((p) =>
+    let rawPosts = Array.isArray(safeRaw.posts) ? safeRaw.posts : base.posts;
+    if (base.dataVersion && safeRaw.dataVersion !== base.dataVersion && Array.isArray(base.posts)) {
+      const existingIds = new Set(rawPosts.map((p) => p.id));
+      const newSeedPosts = base.posts.filter((bp) => !existingIds.has(bp.id));
+      if (newSeedPosts.length) {
+        rawPosts = [...newSeedPosts, ...rawPosts];
+      }
+    }
+
+    const posts = rawPosts.map((p) =>
       Object.assign({}, p, {
         slug: slugifyTr(p.slug || p.title || 'makale'),
         imageUrl: sanitizeUrl(p.imageUrl, { fallback: './assets/images/blog-cbam.jpg' }),
@@ -147,6 +156,7 @@
     );
 
     return {
+      dataVersion: base.dataVersion || safeRaw.dataVersion || '',
       settings: mergedSettings,
       slides,
       services: Array.isArray(safeRaw.services) && safeRaw.services.length ? safeRaw.services : base.services,
@@ -314,8 +324,13 @@
       return { blocked: true, reason: 'spam' };
     }
 
-    // 2) Client-side submission rate limit (15s cooldown)
+    // 2) Minimum human fill-time trap (submissions under 2.5s after form load are likely bots)
     const now = Date.now();
+    if (payload && payload.formOpenedAt && now - Number(payload.formOpenedAt) < 2500) {
+      return { blocked: true, reason: 'too_fast' };
+    }
+
+    // 3) Client-side submission rate limit (15s cooldown)
     try {
       const lastTs = Number(global.localStorage.getItem(RATE_LIMIT_KEY) || 0);
       if (lastTs && now - lastTs < MIN_SUBMIT_INTERVAL_MS) {
@@ -348,22 +363,26 @@
     let remoteDelivered = false;
     let remoteError = '';
 
+    const turnstileToken = payload && payload.turnstileToken ? clampStr(payload.turnstileToken, 2048) : '';
+
     // Option A: Validated Formspree endpoint only
     if (s.formProvider === 'formspree' && isSafeFormspreeEndpoint(s.formEndpoint)) {
       try {
+        const bodyObj = {
+          Ad_Soyad: lead.fullName,
+          Firma: lead.company,
+          Eposta: lead.email,
+          Telefon: lead.phone,
+          Hizmet: lead.serviceInterest,
+          Kaynak: lead.source,
+          Hesaplama_Ozeti: lead.metricsSummary,
+          Mesaj: lead.message,
+        };
+        if (turnstileToken) bodyObj['cf-turnstile-response'] = turnstileToken;
         const res = await fetch(s.formEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            Ad_Soyad: lead.fullName,
-            Firma: lead.company,
-            Eposta: lead.email,
-            Telefon: lead.phone,
-            Hizmet: lead.serviceInterest,
-            Kaynak: lead.source,
-            Hesaplama_Ozeti: lead.metricsSummary,
-            Mesaj: lead.message,
-          }),
+          body: JSON.stringify(bodyObj),
         });
         remoteDelivered = res.ok;
         if (!res.ok) remoteError = 'Formspree yanıt hatası';
@@ -375,16 +394,18 @@
     // Option B: Web3Forms official API endpoint
     if (s.formProvider === 'web3forms' && s.web3FormsKey) {
       try {
+        const bodyObj = {
+          access_key: clampStr(s.web3FormsKey, 100),
+          subject: `[LIMCO Talep] ${lead.company} — ${lead.serviceInterest}`,
+          from_name: lead.fullName,
+          email: lead.email,
+          message: `${lead.company} (${lead.phone})\nHizmet: ${lead.serviceInterest}\n${lead.metricsSummary ? lead.metricsSummary + '\n' : ''}\n${lead.message}`,
+        };
+        if (turnstileToken) bodyObj['cf-turnstile-response'] = turnstileToken;
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            access_key: clampStr(s.web3FormsKey, 100),
-            subject: `[LIMCO Talep] ${lead.company} — ${lead.serviceInterest}`,
-            from_name: lead.fullName,
-            email: lead.email,
-            message: `${lead.company} (${lead.phone})\nHizmet: ${lead.serviceInterest}\n${lead.metricsSummary ? lead.metricsSummary + '\n' : ''}\n${lead.message}`,
-          }),
+          body: JSON.stringify(bodyObj),
         });
         remoteDelivered = res.ok;
       } catch {

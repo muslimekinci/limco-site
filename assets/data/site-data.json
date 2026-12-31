@@ -1,4 +1,5 @@
 {
+  "dataVersion": "2026-12-31-cop31",
   "settings": {
     "brandName": "LIMCO Mühendislik",
     "slogan": "Be responsible. Save the World.",
@@ -19,6 +20,7 @@
     "formProvider": "direct",
     "formEndpoint": "",
     "web3FormsKey": "",
+    "turnstileSiteKey": "",
     "social": {
       "linkedin": "https://tr.linkedin.com/company/limcomuhendislik",
       "instagram": "https://www.instagram.com/limcomuhendislik"
@@ -177,6 +179,56 @@
   ],
   "posts": [
     {
+      "id": "post-cop31-antalya",
+      "slug": "cop31-antalya-turkiye-ve-sanayi-acisindan-onemi",
+      "title": "COP31 Antalya'nın Ardından: Zirvenin Türkiye ve Sanayimiz Açısından Önemi",
+      "category": "İklim Politikası & TR ETS",
+      "excerpt": "Türkiye, Kasım 2026'da COP31'e Antalya'da ev sahipliği yaptı. Zirvede neler kararlaştırıldı, hangi başlıklar sonuçsuz kaldı ve sanayi kuruluşları şimdi ne yapmalı?",
+      "aeoSummary": "COP31, 9-22 Kasım 2026'da Antalya'da yapıldı. Adil geçiş ve Uyum Fonu gibi başlıklarda karar alındı, ancak Antalya Paktı adı verilen kapsayıcı metin kabul edilmedi. Zirve şirketlere doğrudan yeni bir yükümlülük getirmedi. Türkiye'deki sanayi için bağlayıcı gündem, TR ETS ile AB'nin SKDM düzenlemesidir. Bu nedenle ilk adım, doğrulanabilir emisyon verisi oluşturmaktır.",
+      "content": [
+        "Birleşmiş Milletler İklim Değişikliği Konferansı'nın 31. oturumu COP31, Kasım 2026'da Antalya'da yapıldı. 9 Kasım'da başlayan zirve, planlanandan iki gün geç, 22 Kasım'da sona erdi. Türkiye hem ev sahibi hem de COP31 Başkanı oldu; müzakerelerin yönetimini ise Avustralya üstlendi. Peki bu zirve ülkemiz ve sanayimiz için ne ifade ediyor?",
+        "Önce sonuçlara bakalım. Ülkeler adil geçiş çalışma programını üç yıl daha sürdürmeye karar verdi. Uyum Fonu'nun yalnızca Paris Anlaşması'na hizmet etmesi kararlaştırıldı. İklim değişikliğine uyumu ölçecek 59 gösterge üzerindeki çalışmalar da başladı. Bu kararlar, kuraklık, sel ve sıcak hava dalgası gibi risklerle karşı karşıya olan ülkeler için önem taşıyor.",
+        "Zirvenin sonuçsuz kalan tarafı da var. Antalya Paktı adı verilen kapsayıcı karar metni kabul edilmedi. Fosil yakıtlara ilişkin ifadeler ve uyum finansmanı, anlaşmazlığın öne çıkan başlıklarıydı. Bu nedenle COP31'i ne tam bir başarı ne de sonuçsuz bir toplantı olarak görmek doğru olur.",
+        "Türkiye açısından ilk kazanım diplomatik deneyimdir. COP Başkanlığı, ülkemize farklı çıkarları olan yaklaşık 200 tarafı aynı masada buluşturma sorumluluğu verdi. Bu rol, iklim politikasının yalnızca çevre yönetiminin değil, dış politikanın, ticaretin ve sanayinin de konusu olduğunu gösterdi.",
+        "İkinci önemli başlık elektrifikasyondur. Türkiye'nin öncülük ettiği hedef, elektriğin nihai enerji tüketimindeki payını 2035'e kadar küresel ölçekte yüzde 35'e çıkarmayı öngörüyor. Hedef bağlayıcı bir karara dönüşmedi, gönüllü bir girişim olarak destekleniyor. Sanayi tesisleri için bu yönelim; proses ısısı, ısı pompaları, elektrikli ekipman ve yenilenebilir elektrik tedariki yatırımlarını birlikte değerlendirmek anlamına geliyor.",
+        "Üçüncü başlık su ve iklim uyumudur. Akdeniz havzasında yer alan Türkiye'de su stresi, üretim sürekliliğini doğrudan etkileyebilecek bir risktir. Su ayak izinin hesaplanması, geri kazanım olanaklarının incelenmesi ve iklim risklerinin yatırım planlarına eklenmesi, işletmelerin dayanıklılığını artırır.",
+        "COP31 şirketlere doğrudan yeni bir yükümlülük getirmedi. Sanayi kuruluşlarının takvimini asıl belirleyen düzenlemeler, Türkiye Emisyon Ticaret Sistemi (TR ETS) ile Avrupa Birliği'nin Sınırda Karbon Düzenleme Mekanizması'dır (SKDM). TR ETS Yönetmeliği 27 Ağustos 2026'da yürürlüğe girdi. Pilot dönem 2026 ve 2027 emisyonlarını kapsıyor ve 2026 yalnızca raporlama yılı olarak uygulanıyor.",
+        "Pilot kapsam; elektrik üretimi, çimento, demir-çelik, alüminyum ve gübre sektörlerinde Kategori B ve C koşullarını sağlayan tesisleri ilgilendiriyor. Kapsamdaki işletmeler için ilk İzleme Metodolojisi Planı'nın son tarihi 27 Ocak 2027'ye uzatıldı. 2026 yılına ait doğrulanmış emisyon raporunun ise 30 Nisan 2027'ye kadar sunulması gerekiyor. Tarihler değişebileceği için İklim Değişikliği Başkanlığı duyurularının izlenmesini öneririz.",
+        "İşletmeler bugün beş adımla başlayabilir: TR ETS ve SKDM kapsamındaki durumlarını netleştirmek, ISO 14064-1'e uygun bir sera gazı envanteri hazırlamak, izleme ve veri sorumlularını belirlemek, enerji ve su verimliliği projelerini maliyet ve emisyon etkisine göre sıralamak, ölçülebilir hedefler içeren bir azaltım yol haritası oluşturmak.",
+        "COP31'in ülkemiz için kalıcı değeri, zirvede verilen mesajların sahadaki uygulamaya dönüşmesine bağlı olacak. Emisyonunu ölçen, verisini doğrulatan ve yatırımını buna göre planlayan işletmeler hem mevzuata hem de ihracat pazarlarının beklentilerine daha hazırlıklı olur. LIMCO Mühendislik olarak karbon ayak izi, su ayak izi ve SKDM çalışmalarınız için bizimle iletişime geçebilirsiniz."
+      ],
+      "author": "LIMCO Mühendislik Ekibi",
+      "authorRole": "Çevre Mühendisliği & İklim Politikaları Birimi",
+      "publishedAt": "2026-12-31",
+      "readTimeMinutes": 5,
+      "imageUrl": "./assets/images/hero-sustainability.jpg",
+      "imageAlt": "COP31 Antalya iklim zirvesi sonrası Türkiye'de düşük karbonlu sürdürülebilir sanayi dönüşümü",
+      "featured": true,
+      "status": "published",
+      "seoTitle": "COP31 Antalya: Türkiye ve Sanayi İçin Önemi",
+      "seoDescription": "COP31 Antalya'da neler kararlaştırıldı, neler sonuçsuz kaldı? Zirvenin Türkiye ve sanayi açısından önemi, TR ETS ve SKDM için hazırlık adımları.",
+      "geoKeywords": [
+        "COP31",
+        "COP31 Antalya",
+        "COP31 Türkiye",
+        "iklim zirvesi",
+        "TR ETS",
+        "SKDM",
+        "karbon ayak izi",
+        "sürdürülebilir sanayi"
+      ],
+      "faqs": [
+        {
+          "question": "COP31 Antalya kararları şirketlere doğrudan yeni bir yasal yükümlülük getirdi mi?",
+          "answer": "Hayır. COP31 şirketlere doğrudan yeni bir yükümlülük getirmedi; Türkiye'deki sanayi kuruluşlarının bağlayıcı takvimini belirleyen düzenlemeler TR ETS ile AB'nin SKDM (CBAM) mekanizmasıdır."
+        },
+        {
+          "question": "TR ETS pilot dönemi hangi sektörleri ve tarihleri kapsıyor?",
+          "answer": "Pilot dönem 2026 ve 2027 emisyonlarını kapsar; elektrik üretimi, çimento, demir-çelik, alüminyum ve gübre sektörlerindeki Kategori B ve C tesislerini ilgilendirir. İlk İzleme Metodolojisi Planı son tarihi 27 Ocak 2027, 2026 doğrulanmış emisyon raporu son tarihi ise 30 Nisan 2027'dir."
+        }
+      ]
+    },
+    {
       "id": "post-1",
       "slug": "ab-skdm-cbam-2026-mali-yukumluluk-rehberi",
       "title": "AB SKDM (CBAM) 2026 Mali Yükümlülük Dönemi: Türk İhracatçıları İçin Uyum Rehberi",
@@ -195,7 +247,7 @@
       "readTimeMinutes": 6,
       "imageUrl": "./assets/images/blog-cbam.jpg",
       "imageAlt": "Rüzgar türbinleri ile çevrili modern düşük karbonlu alüminyum ve çelik sanayi tesisi",
-      "featured": true,
+      "featured": false,
       "status": "published",
       "seoTitle": "AB SKDM (CBAM) 2026 Uyum Rehberi | Türk İhracatçıları İçin Yol Haritası",
       "seoDescription": "AB SKDM (CBAM) kesin döneminde CN kod analizi, gömülü emisyon hesaplama ve akredite doğrulama sürecini adım adım öğrenin.",

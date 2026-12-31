@@ -1147,9 +1147,15 @@
               <input id="st-form-endpoint" class="input font-mono" value="${esc(s.formEndpoint || '')}" placeholder="https://formspree.io/f/..." />
             </div>
           </div>
-          <div class="field" style="margin-top: 12px;">
-            <label>Web3Forms Access Key (İsteğe Bağlı)</label>
-            <input id="st-w3f-key" class="input font-mono" value="${esc(s.web3FormsKey || '')}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+          <div class="form-grid-2" style="margin-top: 12px;">
+            <div class="field">
+              <label>Web3Forms Access Key (İsteğe Bağlı)</label>
+              <input id="st-w3f-key" class="input font-mono" value="${esc(s.web3FormsKey || '')}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" />
+            </div>
+            <div class="field">
+              <label>Cloudflare Turnstile Site Key (İsteğe Bağlı Bot Koruması)</label>
+              <input id="st-turnstile-key" class="input font-mono" value="${esc(s.turnstileSiteKey || '')}" placeholder="0x4AAAAAAA... (boş bırakılırsa yerleşik işlem doğrulaması çalışır)" />
+            </div>
           </div>
         </div>
 
@@ -1221,6 +1227,7 @@
         formProvider: root.querySelector('#st-form-provider').value,
         formEndpoint: rawEndpoint,
         web3FormsKey: root.querySelector('#st-w3f-key').value.trim(),
+        turnstileSiteKey: root.querySelector('#st-turnstile-key').value.trim(),
         globalSeoTitle: root.querySelector('#st-seo-title').value.trim(),
         globalSeoDescription: root.querySelector('#st-seo-desc').value.trim(),
         aeoEntityStatement: root.querySelector('#st-aeo').value.trim(),

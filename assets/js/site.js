@@ -20,6 +20,112 @@
   let lastCalcSummary = '';
   let activeBlogCat = 'Tümü';
   let activeServiceForModal = null;
+  const pageOpenedAt = Date.now();
+  const verifiers = {};
+
+  function randomInt(min, max) {
+    if (window.crypto && window.crypto.getRandomValues) {
+      const arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      return min + (arr[0] % (max - min + 1));
+    }
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
+
+  let turnstileLoadPromise = null;
+  function loadTurnstileApi() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (turnstileLoadPromise) return turnstileLoadPromise;
+    turnstileLoadPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve(window.turnstile);
+      s.onerror = () => reject(new Error('Turnstile yüklenemedi'));
+      document.head.appendChild(s);
+    });
+    return turnstileLoadPromise;
+  }
+
+  function setupHumanVerifier(prefix, theme) {
+    const qEl = document.getElementById(`${prefix}-verify-question`);
+    const aEl = document.getElementById(`${prefix}-verify-answer`);
+    const rEl = document.getElementById(`${prefix}-verify-refresh`);
+    const boxEl = document.getElementById(`${prefix}-verify-box`);
+    const tsWrap = document.getElementById(`${prefix}-turnstile-wrap`);
+
+    const v = {
+      expected: 0,
+      turnstileMode: false,
+      turnstileToken: '',
+      widgetId: null,
+      refresh() {
+        const a = randomInt(2, 9);
+        const b = randomInt(1, 9);
+        v.expected = a + b;
+        if (qEl) qEl.textContent = `${a} + ${b} = ?`;
+        if (aEl) aEl.value = '';
+      },
+      validate() {
+        if (v.turnstileMode) {
+          if (!v.turnstileToken) {
+            return { ok: false, error: 'Lütfen güvenlik doğrulamasını (Cloudflare Turnstile) tamamlayın.' };
+          }
+          return { ok: true, token: v.turnstileToken };
+        }
+        const entered = String(aEl?.value || '').trim();
+        if (!entered || Number(entered) !== v.expected) {
+          v.refresh();
+          return { ok: false, error: 'Güvenlik doğrulama işlemi hatalı. Lütfen yeni işlemi yanıtlayın.' };
+        }
+        return { ok: true, token: '' };
+      },
+      resetAfterSubmit() {
+        if (v.turnstileMode && window.turnstile && v.widgetId !== null) {
+          v.turnstileToken = '';
+          window.turnstile.reset(v.widgetId);
+        } else {
+          v.refresh();
+        }
+      },
+    };
+
+    v.refresh();
+    if (rEl) rEl.addEventListener('click', () => v.refresh());
+
+    const siteKey = String(state?.settings?.turnstileSiteKey || '').trim();
+    if (siteKey && tsWrap) {
+      loadTurnstileApi()
+        .then((ts) => {
+          if (!ts) return;
+          v.turnstileMode = true;
+          if (boxEl) boxEl.style.display = 'none';
+          if (aEl) aEl.removeAttribute('required');
+          tsWrap.style.display = 'block';
+          v.widgetId = ts.render(tsWrap, {
+            sitekey: siteKey,
+            theme: theme || 'light',
+            callback: (tok) => {
+              v.turnstileToken = tok || '';
+            },
+            'expired-callback': () => {
+              v.turnstileToken = '';
+            },
+            'error-callback': () => {
+              v.turnstileToken = '';
+            },
+          });
+        })
+        .catch(() => {
+          // Gracefully fall back to built-in math challenge
+          v.turnstileMode = false;
+        });
+    }
+
+    verifiers[prefix] = v;
+    return v;
+  }
 
   function qs(sel, root) {
     return (root || document).querySelector(sel);
@@ -426,6 +532,7 @@
 
     const calcForm = document.getElementById('calc-lead-form');
     if (calcForm) {
+      const calcVerifier = setupHumanVerifier('calc', 'dark');
       calcForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const name = document.getElementById('calc-lead-name').value.trim();
@@ -439,12 +546,20 @@
           return;
         }
 
+        const check = calcVerifier.validate();
+        if (!check.ok) {
+          feedback.innerHTML = `<div class="notice-error" style="margin-top:8px;">${esc(check.error)}</div>`;
+          return;
+        }
+
         const result = await Store.submitLead(state, {
           fullName: name,
           company,
           email,
           phone,
           honeypot: document.getElementById('calc-hp')?.value || '',
+          formOpenedAt: pageOpenedAt,
+          turnstileToken: check.token,
           serviceInterest: calcMode === 'carbon' ? 'Karbon Ayak İzi Analizi' : 'Su Ayak İzi Analizi',
           source: calcMode === 'carbon' ? 'Karbon Hesaplayıcı' : 'Su Hesaplayıcı',
           message: 'Web sitesi ön hesaplama aracı üzerinden kapsamlı analiz ve teklif talep edildi.',
@@ -454,6 +569,8 @@
         if (result.blocked) {
           if (result.reason === 'rate_limit') {
             feedback.innerHTML = `<div class="notice-error" style="margin-top:8px;">Lütfen yeni gönderim için ${esc(result.waitSec)} saniye bekleyin.</div>`;
+          } else if (result.reason === 'too_fast') {
+            feedback.innerHTML = '<div class="notice-error" style="margin-top:8px;">Lütfen bilgileri kontrol edip birkaç saniye sonra tekrar deneyin.</div>';
           }
           return;
         }
@@ -472,6 +589,7 @@
           </div>
         `;
         calcForm.reset();
+        calcVerifier.resetAfterSubmit();
       });
     }
 
@@ -704,6 +822,8 @@
     const form = document.getElementById('contact-form');
     if (!form) return;
 
+    const cfVerifier = setupHumanVerifier('cf', 'light');
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fullName = document.getElementById('cf-name').value.trim();
@@ -721,6 +841,12 @@
         return;
       }
 
+      const check = cfVerifier.validate();
+      if (!check.ok) {
+        feedback.innerHTML = `<div class="notice-error">${esc(check.error)}</div>`;
+        return;
+      }
+
       submitBtn.disabled = true;
       submitBtn.textContent = 'Hazırlanıyor...';
 
@@ -730,6 +856,8 @@
         email,
         phone,
         honeypot: document.getElementById('cf-hp')?.value || '',
+        formOpenedAt: pageOpenedAt,
+        turnstileToken: check.token,
         serviceInterest,
         source: 'İletişim Formu',
         message,
@@ -741,6 +869,8 @@
       if (result.blocked) {
         if (result.reason === 'rate_limit') {
           feedback.innerHTML = `<div class="notice-error">Lütfen yeni bir talep göndermeden önce ${esc(result.waitSec)} saniye bekleyin.</div>`;
+        } else if (result.reason === 'too_fast') {
+          feedback.innerHTML = '<div class="notice-error">Lütfen formu kontrol edip birkaç saniye sonra tekrar gönderin.</div>';
         }
         return;
       }
@@ -760,6 +890,7 @@
         </div>
       `;
       form.reset();
+      cfVerifier.resetAfterSubmit();
     });
   }
 
