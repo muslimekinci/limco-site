@@ -23,15 +23,6 @@
   const pageOpenedAt = Date.now();
   const verifiers = {};
 
-  function randomInt(min, max) {
-    if (window.crypto && window.crypto.getRandomValues) {
-      const arr = new Uint32Array(1);
-      window.crypto.getRandomValues(arr);
-      return min + (arr[0] % (max - min + 1));
-    }
-    return min + Math.floor(Math.random() * (max - min + 1));
-  }
-
   let turnstileLoadPromise = null;
   function loadTurnstileApi() {
     if (window.turnstile) return Promise.resolve(window.turnstile);
@@ -49,50 +40,25 @@
   }
 
   function setupHumanVerifier(prefix, theme) {
-    const qEl = document.getElementById(`${prefix}-verify-question`);
-    const aEl = document.getElementById(`${prefix}-verify-answer`);
-    const rEl = document.getElementById(`${prefix}-verify-refresh`);
-    const boxEl = document.getElementById(`${prefix}-verify-box`);
     const tsWrap = document.getElementById(`${prefix}-turnstile-wrap`);
 
     const v = {
-      expected: 0,
       turnstileMode: false,
       turnstileToken: '',
       widgetId: null,
-      refresh() {
-        const a = randomInt(2, 9);
-        const b = randomInt(1, 9);
-        v.expected = a + b;
-        if (qEl) qEl.textContent = `${a} + ${b} = ?`;
-        if (aEl) aEl.value = '';
-      },
       validate() {
-        if (v.turnstileMode) {
-          if (!v.turnstileToken) {
-            return { ok: false, error: 'Lütfen güvenlik doğrulamasını (Cloudflare Turnstile) tamamlayın.' };
-          }
-          return { ok: true, token: v.turnstileToken };
+        if (v.turnstileMode && !v.turnstileToken) {
+          return { ok: false, error: 'Lütfen güvenlik doğrulamasını (Cloudflare Turnstile) tamamlayın.' };
         }
-        const entered = String(aEl?.value || '').trim();
-        if (!entered || Number(entered) !== v.expected) {
-          v.refresh();
-          return { ok: false, error: 'Güvenlik doğrulama işlemi hatalı. Lütfen yeni işlemi yanıtlayın.' };
-        }
-        return { ok: true, token: '' };
+        return { ok: true, token: v.turnstileToken || '' };
       },
       resetAfterSubmit() {
         if (v.turnstileMode && window.turnstile && v.widgetId !== null) {
           v.turnstileToken = '';
           window.turnstile.reset(v.widgetId);
-        } else {
-          v.refresh();
         }
       },
     };
-
-    v.refresh();
-    if (rEl) rEl.addEventListener('click', () => v.refresh());
 
     const siteKey = String(state?.settings?.turnstileSiteKey || '').trim();
     if (siteKey && tsWrap) {
@@ -100,8 +66,6 @@
         .then((ts) => {
           if (!ts) return;
           v.turnstileMode = true;
-          if (boxEl) boxEl.style.display = 'none';
-          if (aEl) aEl.removeAttribute('required');
           tsWrap.style.display = 'block';
           v.widgetId = ts.render(tsWrap, {
             sitekey: siteKey,
@@ -118,7 +82,6 @@
           });
         })
         .catch(() => {
-          // Gracefully fall back to built-in math challenge
           v.turnstileMode = false;
         });
     }

@@ -1154,7 +1154,7 @@
             </div>
             <div class="field">
               <label>Cloudflare Turnstile Site Key (İsteğe Bağlı Bot Koruması)</label>
-              <input id="st-turnstile-key" class="input font-mono" value="${esc(s.turnstileSiteKey || '')}" placeholder="0x4AAAAAAA... (boş bırakılırsa yerleşik işlem doğrulaması çalışır)" />
+              <input id="st-turnstile-key" class="input font-mono" value="${esc(s.turnstileSiteKey || '')}" placeholder="0x4AAAAAAA... (boş bırakılırsa honeypot ve hız koruması çalışır)" />
             </div>
           </div>
         </div>
