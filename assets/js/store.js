@@ -122,6 +122,16 @@
     if (!safeRaw || typeof safeRaw !== 'object' || !safeRaw.settings) return base;
 
     const mergedSettings = Object.assign({}, base.settings, safeRaw.settings);
+    if (
+      base.settings &&
+      base.settings.formProvider === 'web3forms' &&
+      base.settings.web3FormsKey &&
+      !safeRaw.settings.web3FormsKey &&
+      !safeRaw.settings.formEndpoint
+    ) {
+      mergedSettings.formProvider = 'web3forms';
+      mergedSettings.web3FormsKey = base.settings.web3FormsKey;
+    }
     mergedSettings.website = sanitizeUrl(mergedSettings.website, { fallback: 'https://www.limco.com.tr' });
     if (mergedSettings.formEndpoint && !isSafeFormspreeEndpoint(mergedSettings.formEndpoint)) {
       mergedSettings.formEndpoint = '';
@@ -399,15 +409,23 @@
           subject: `[LIMCO Talep] ${lead.company} — ${lead.serviceInterest}`,
           from_name: lead.fullName,
           email: lead.email,
-          message: `${lead.company} (${lead.phone})\nHizmet: ${lead.serviceInterest}\n${lead.metricsSummary ? lead.metricsSummary + '\n' : ''}\n${lead.message}`,
+          replyto: lead.email,
+          Firma: lead.company,
+          Telefon: lead.phone,
+          Hizmet: lead.serviceInterest,
+          Kaynak: lead.source,
+          message: lead.message,
         };
+        if (lead.metricsSummary) bodyObj.Hesaplama_Ozeti = lead.metricsSummary;
         if (turnstileToken) bodyObj['cf-turnstile-response'] = turnstileToken;
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(bodyObj),
         });
-        remoteDelivered = res.ok;
+        const data = await res.json().catch(() => null);
+        remoteDelivered = Boolean(res.ok && (!data || data.success !== false));
+        if (!remoteDelivered) remoteError = (data && data.message) || 'E-posta servisi yanıt hatası';
       } catch {
         remoteError = 'Bağlantı hatası';
       }

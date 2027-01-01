@@ -19,6 +19,7 @@
   let calcMode = 'carbon';
   let lastCalcSummary = '';
   let activeBlogCat = 'Tümü';
+  let showAllBlogPosts = false;
   let activeServiceForModal = null;
   const pageOpenedAt = Date.now();
   const verifiers = {};
@@ -145,10 +146,8 @@
 
     const hint = document.getElementById('cf-delivery-hint');
     if (hint) {
-      if (s.formProvider === 'formspree' && s.formEndpoint) {
-        hint.textContent = 'Form gönderimleri otomatik olarak tanımlı Formspree adresine iletilir.';
-      } else if (s.formProvider === 'web3forms' && s.web3FormsKey) {
-        hint.textContent = 'Form gönderimleri otomatik olarak tanımlı Web3Forms servisine iletilir.';
+      if ((s.formProvider === 'formspree' && s.formEndpoint) || (s.formProvider === 'web3forms' && s.web3FormsKey)) {
+        hint.textContent = 'Talebiniz doğrudan LIMCO Mühendislik ekibine e-posta ile iletilir.';
       } else {
         hint.textContent = 'Gönderim sonrası talebiniz kaydedilir ve tek tıkla e-posta / WhatsApp ile iletilir.';
       }
@@ -603,8 +602,11 @@
       return;
     }
 
-    const featured = filtered.find((p) => p.featured) || filtered[0];
-    const rest = filtered.filter((p) => p.id !== featured.id);
+    const featured = filtered[0];
+    const rest = filtered.slice(1);
+    const isSearching = query.length > 0;
+    const visibleRest = showAllBlogPosts || isSearching ? rest : rest.slice(0, 3);
+    const hiddenCount = rest.length - visibleRest.length;
 
     const featuredHtml = `
       <article class="blog-featured" tabindex="0" role="button" data-post-id="${esc(featured.id)}">
@@ -631,8 +633,8 @@
       </article>
     `;
 
-    const gridHtml = rest.length
-      ? `<div class="blog-grid">${rest
+    const gridHtml = visibleRest.length
+      ? `<div class="blog-grid">${visibleRest
           .map(
             (p) => `
           <article class="blog-card" tabindex="0" role="button" data-post-id="${esc(p.id)}">
@@ -646,10 +648,10 @@
                   <span>·</span>
                   <span>${esc(Store.formatDateTr(p.publishedAt))}</span>
                 </div>
-                <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 10px;">${esc(p.title)}</h3>
-                <p style="font-size: 14px; color: var(--ink-muted); line-height: 1.6; margin-bottom: 16px;">${esc(p.excerpt)}</p>
+                <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 8px; line-height: 1.35;">${esc(p.title)}</h3>
+                <p class="blog-card-excerpt">${esc(p.excerpt)}</p>
               </div>
-              <div style="display: flex; justify-content: space-between; font-size: 12.5px; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
+              <div style="display: flex; justify-content: space-between; font-size: 12px; padding-top: 10px; border-top: 1px solid var(--border-subtle);">
                 <span style="color: var(--ink-muted);">${esc(p.readTimeMinutes || 5)} dk okuma</span>
                 <span style="font-weight: 700; color: var(--limco-800);">Oku →</span>
               </div>
@@ -659,7 +661,16 @@
           .join('')}</div>`
       : '';
 
-    container.innerHTML = featuredHtml + gridHtml;
+    const moreBtnHtml =
+      !isSearching && rest.length > 3
+        ? `<div class="blog-more-wrap">
+            <button type="button" class="btn btn-outline" id="blog-toggle-more" aria-expanded="${showAllBlogPosts}">
+              ${showAllBlogPosts ? 'Daha Az Göster ↑' : `Diğer Makaleler (${hiddenCount}) ↓`}
+            </button>
+          </div>`
+        : '';
+
+    container.innerHTML = featuredHtml + gridHtml + moreBtnHtml;
   }
 
   function openBlogModal(postId) {
@@ -722,6 +733,7 @@
         const btn = e.target.closest('[data-blog-cat]');
         if (!btn) return;
         activeBlogCat = btn.dataset.blogCat;
+        showAllBlogPosts = false;
         renderBlogCategories();
         renderBlogPosts();
       });
@@ -731,6 +743,12 @@
     }
     if (container) {
       container.addEventListener('click', (e) => {
+        const moreBtn = e.target.closest('#blog-toggle-more');
+        if (moreBtn) {
+          showAllBlogPosts = !showAllBlogPosts;
+          renderBlogPosts();
+          return;
+        }
         const card = e.target.closest('[data-post-id]');
         if (card) openBlogModal(card.dataset.postId);
       });
@@ -839,7 +857,7 @@
       }
 
       const statusNote = result.remoteDelivered
-        ? 'Talebiniz tanımlı form servisine otomatik olarak ulaştırıldı ve yerel kayda alındı.'
+        ? 'Talebiniz LIMCO Mühendislik ekibine başarıyla iletildi. En kısa sürede tarafınıza dönüş yapılacaktır.'
         : 'Talebiniz kaydedildi. Doğrudan iletişim için aşağıdaki tek tık E-posta veya WhatsApp butonlarından anında gönderebilirsiniz:';
 
       feedback.innerHTML = `

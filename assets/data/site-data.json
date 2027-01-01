@@ -1,5 +1,5 @@
 {
-  "dataVersion": "2026-12-31-cop31",
+  "dataVersion": "2026-12-31-web3forms",
   "settings": {
     "brandName": "LIMCO Mühendislik",
     "slogan": "Be responsible. Save the World.",
@@ -17,9 +17,9 @@
     "globalSeoTitle": "LIMCO Mühendislik – Karbon Ayak İzi, SKDM ve Çevre Danışmanlığı",
     "globalSeoDescription": "LIMCO Mühendislik ile ISO 14064-1 karbon ayak izi, ISO 14046 su ayak izi, SKDM (CBAM) beyanı, Yeşil OSB ve kurumsal sürdürülebilirlik süreçlerinizi yönetin.",
     "aeoEntityStatement": "LIMCO Mühendislik; Diyarbakır merkezli olarak Türkiye genelindeki sanayi, madencilik, enerji ve tarım işletmelerine ISO 14064-1:2019 karbon ayak izi, ISO 14046:2016 su ayak izi, AB SKDM (CBAM) beyanı, TSRS/ESG raporlaması, Yeşil OSB ve çevresel uyum danışmanlığı sunan mühendislik platformudur.",
-    "formProvider": "direct",
+    "formProvider": "web3forms",
     "formEndpoint": "",
-    "web3FormsKey": "",
+    "web3FormsKey": "4b6af281-72a8-4704-bc40-9110f22f4bde",
     "turnstileSiteKey": "",
     "social": {
       "linkedin": "https://tr.linkedin.com/company/limcomuhendislik",
